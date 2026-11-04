@@ -58,3 +58,7 @@ The codebase uses `StyleSheet.create` for most component styles. NativeWind v4 i
 ### Backend
 
 Hosted on Render.com free tier at `https://echosense-backend-75h3.onrender.com`. Free tier spins down after 15 min of inactivity; cold starts take 30–60s, which exceeds the 5s connectivity check timeout and triggers the offline indicator.
+
+### Classrooms and QR box setup
+
+Admins and super admins get a Classrooms tab (`app/classrooms.tsx`) → room (`app/classroom/[id].tsx`) → Add device: scans the box's QR sticker with expo-camera's barcode scanner (or Type code instead), claims it, then shows live status (waiting for box → Online). Camera permission: ask, or Open settings when blocked. Pure logic in `lib/deviceSetup.ts` (React Native's URLSearchParams has no `get()`, so the sticker is parsed by hand). expo-camera is a native module: rebuild the dev client (`npm run android` / `npm run ios`) after pulling.

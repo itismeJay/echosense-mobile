@@ -23,6 +23,13 @@ import {
   parseAlertListResponse,
   parseAlertResponse,
 } from './alertContract';
+import {
+  parseClassrooms,
+  parseRoomDevice,
+  type ClaimCodes,
+  type Classroom,
+  type RoomDevice,
+} from './deviceSetup';
 
 const client = axios.create({
   timeout: 20_000,
@@ -91,6 +98,39 @@ export async function changePassword(
     new_password: newPassword,
   });
   return data;
+}
+
+// --- Classrooms and QR device setup (admins) -------------------------------------
+
+export async function fetchClassrooms(): Promise<Classroom[]> {
+  const { data } = await client.get<unknown>('/classrooms');
+  return parseClassrooms(data);
+}
+
+export async function fetchDevice(deviceId: string): Promise<RoomDevice> {
+  const { data } = await client.get<unknown>(`/devices/${encodeURIComponent(deviceId)}`);
+  return parseRoomDevice(data);
+}
+
+export async function fetchRoomDevices(classroomId: string): Promise<RoomDevice[]> {
+  const { data } = await client.get<unknown>('/devices', { params: { classroom_id: classroomId } });
+  if (!Array.isArray(data)) throw new Error('The server sent devices in an unexpected format.');
+  return data.map(parseRoomDevice);
+}
+
+/** Online state per device id, from each device's own check-in. */
+export async function fetchOnlineDevices(): Promise<Map<string, boolean>> {
+  const { data } = await client.get<{ devices?: { id: string; online: boolean }[] }>('/devices/status');
+  return new Map((data.devices ?? []).map((item) => [item.id, item.online === true]));
+}
+
+/** Add a scanned box to a classroom. The box then fetches its own key; none is shown here. */
+export async function claimDevice(classroomId: string, codes: ClaimCodes): Promise<RoomDevice> {
+  const { data } = await client.post<unknown>(
+    `/classrooms/${encodeURIComponent(classroomId)}/devices/claim`,
+    { device_code: codes.device_code, claim_code: codes.claim_code }
+  );
+  return parseRoomDevice(data);
 }
 
 export async function fetchMe(): Promise<unknown> {

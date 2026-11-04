@@ -80,6 +80,16 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     plugins: [
       ...(config.plugins ?? []),
       [
+        'expo-camera',
+        {
+          // Only to read the QR sticker on an EchoSense box (Classrooms > Add device).
+          cameraPermission:
+            'EchoSense uses the camera to scan the QR sticker on a classroom box. Nothing is recorded.',
+          microphonePermission: false,
+          recordAudioAndroid: false,
+        },
+      ],
+      [
         'expo-build-properties',
         {
           android: {

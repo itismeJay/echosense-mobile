@@ -127,6 +127,7 @@ export const AuthContext = createContext<AuthContextValue>({
 const TAB_ICONS: Record<AppTab, [keyof typeof Ionicons.glyphMap, keyof typeof Ionicons.glyphMap]> = {
   alerts: ['notifications', 'notifications-outline'],
   analytics: ['bar-chart', 'bar-chart-outline'],
+  classrooms: ['school', 'school-outline'],
   settings: ['server', 'server-outline'],
   profile: ['person-circle', 'person-circle-outline'],
 };
@@ -134,6 +135,7 @@ const TAB_ICONS: Record<AppTab, [keyof typeof Ionicons.glyphMap, keyof typeof Io
 const TAB_TITLES: Record<AppTab, string> = {
   alerts: 'Alerts',
   analytics: 'Reports',
+  classrooms: 'Classrooms',
   settings: 'System info',
   profile: 'Profile',
 };
@@ -491,6 +493,7 @@ export default function RootLayout() {
         >
           <Tabs.Screen name="alerts" options={tabOptions('alerts')} />
           <Tabs.Screen name="analytics" options={tabOptions('analytics')} />
+          <Tabs.Screen name="classrooms" options={tabOptions('classrooms')} />
           <Tabs.Screen name="settings" options={tabOptions('settings')} />
           <Tabs.Screen name="profile" options={tabOptions('profile')} />
           <Tabs.Screen name="index" options={{ href: null }} />
@@ -499,6 +502,7 @@ export default function RootLayout() {
           <Tabs.Screen name="login" options={{ href: null }} />
           <Tabs.Screen name="change-password" options={{ href: null }} />
           <Tabs.Screen name="alert/[id]" options={{ href: null }} />
+          <Tabs.Screen name="classroom/[id]" options={{ href: null }} />
           <Tabs.Screen name="notifications/test" options={{ href: null }} />
         </Tabs>
       </ThemeProvider>

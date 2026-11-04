@@ -1,4 +1,4 @@
-export type AppTab = 'alerts' | 'analytics' | 'settings' | 'profile';
+export type AppTab = 'alerts' | 'analytics' | 'classrooms' | 'settings' | 'profile';
 
 export interface AccessUser {
   role: string;
@@ -12,6 +12,11 @@ export function isAdmin(user: AccessUser | null | undefined): boolean {
 /** Reports read /logs/stats; counselors and admins only. */
 export function canViewReports(user: AccessUser | null | undefined): boolean {
   return Boolean(user && (isAdmin(user) || user.role === 'counselor'));
+}
+
+/** Classrooms and adding a box by QR: school admins and super admins. */
+export function canManageClassrooms(user: AccessUser | null | undefined): boolean {
+  return isAdmin(user);
 }
 
 export function canViewSystemInfo(user: AccessUser | null | undefined): boolean {
@@ -33,6 +38,7 @@ export function showsSchoolOnAlerts(user: AccessUser | null | undefined): boolea
 export function visibleTabs(user: AccessUser | null | undefined): AppTab[] {
   const tabs: AppTab[] = ['alerts'];
   if (canViewReports(user)) tabs.push('analytics');
+  if (canManageClassrooms(user)) tabs.push('classrooms');
   if (canViewSystemInfo(user)) tabs.push('settings');
   tabs.push('profile');
   return tabs;

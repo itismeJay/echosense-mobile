@@ -18,8 +18,8 @@ const superAdmin = { role: 'admin', is_super_admin: true };
 test('tabs per role', () => {
   assert.deepEqual(visibleTabs(staff), ['alerts', 'profile']);
   assert.deepEqual(visibleTabs(counselor), ['alerts', 'analytics', 'profile']);
-  assert.deepEqual(visibleTabs(admin), ['alerts', 'analytics', 'settings', 'profile']);
-  assert.deepEqual(visibleTabs(superAdmin), ['alerts', 'analytics', 'settings', 'profile']);
+  assert.deepEqual(visibleTabs(admin), ['alerts', 'analytics', 'classrooms', 'settings', 'profile']);
+  assert.deepEqual(visibleTabs(superAdmin), ['alerts', 'analytics', 'classrooms', 'settings', 'profile']);
   assert.deepEqual(visibleTabs(null), ['alerts', 'profile']);
 });
 
