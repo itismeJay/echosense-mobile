@@ -16,7 +16,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { showsSchoolOnAlerts } from '../lib/access';
+import { showsSchoolOnAlerts, teacherRoomsNote } from '../lib/access';
 import { fetchAlerts } from '../lib/api';
 import { MAX_ALERTS_IN_MEMORY, REFRESH_INTERVAL_MS } from '../lib/constants';
 import { normalizeSeverity, sortAlertsNewestFirst } from '../lib/presentation';
@@ -144,6 +144,8 @@ export default function AlertsScreen() {
       : tab === 'needs-review'
         ? 'New alerts will appear here. Pull down to check again.'
         : 'Alerts from your classrooms will appear here.';
+  const roomsNote = severity === 'all' ? teacherRoomsNote(user) : null;
+  const emptyDetail = roomsNote ? `${emptyMessage} ${roomsNote}` : emptyMessage;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
@@ -252,7 +254,7 @@ export default function AlertsScreen() {
               <ScreenState
                 icon="checkmark-circle-outline"
                 title={emptyTitle}
-                message={emptyMessage}
+                message={emptyDetail}
               />
             }
           />

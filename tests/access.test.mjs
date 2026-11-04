@@ -6,6 +6,7 @@ import {
   canViewTechnicalDetails,
   roleLabel,
   showsSchoolOnAlerts,
+  teacherRoomsNote,
   visibleTabs,
 } from '../lib/access.ts';
 
@@ -47,4 +48,12 @@ test('role labels are sentence case', () => {
   assert.equal(roleLabel(counselor), 'Guidance counselor');
   assert.equal(roleLabel(admin), 'School administrator');
   assert.equal(roleLabel(superAdmin), 'Super administrator');
+});
+
+test('only teachers are told their alerts come from their own classrooms', () => {
+  assert.match(teacherRoomsNote(staff), /your own classrooms/);
+  assert.equal(teacherRoomsNote(counselor), null);
+  assert.equal(teacherRoomsNote(admin), null);
+  assert.equal(teacherRoomsNote(superAdmin), null);
+  assert.equal(teacherRoomsNote(null), null);
 });
