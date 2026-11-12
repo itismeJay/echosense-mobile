@@ -1,10 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { getLanguageLabel } from '../lib/alertEvidence';
+import { getListPreview } from '../lib/alertSummary';
 import {
   formatDateTime,
-  getAlertTitle,
   getPriorityLabel,
   normalizeSeverity,
 } from '../lib/presentation';
@@ -12,6 +11,7 @@ import { normalizeReviewStatus, reviewStatusLabel } from '../lib/review';
 import { FONTS, RADIUS, SPACE, TYPE, severityColors } from '../lib/theme';
 import type { Alert } from '../lib/types';
 import { makeStyles, useTheme } from '../lib/useTheme';
+import HighlightedText from './HighlightedText';
 import SeverityBadge from './SeverityBadge';
 
 interface Props {
@@ -31,11 +31,13 @@ export default function AlertCard({ alert, onPress, showSchool = false }: Props)
     alert.classroom_name?.trim() || alert.location?.trim() || 'Classroom unavailable';
   const school = alert.school_name?.trim() || 'School unavailable';
   const status = normalizeReviewStatus(alert.status);
+  const preview = getListPreview(alert);
   const accessibilityLabel = [
     `${getPriorityLabel(alert.severity)} severity`,
     classroom,
     showSchool ? school : null,
     formatDateTime(alert.created_at),
+    preview ? (preview.kind === 'transcript' ? `Said: ${preview.text}` : `Matched: ${preview.text}`) : null,
     reviewStatusLabel(alert.status),
     'View details',
   ]
@@ -79,11 +81,20 @@ export default function AlertCard({ alert, onPress, showSchool = false }: Props)
             <Text style={styles.meta}>{school}</Text>
           </View>
         ) : null}
-        <Text style={styles.summary}>{getAlertTitle(alert.severity)}</Text>
+        {preview ? (
+          <HighlightedText
+            style={preview.kind === 'transcript' ? styles.quote : styles.summary}
+            text={
+              preview.kind === 'transcript'
+                ? `“${preview.text}”`
+                : `Matched: ${preview.text}`
+            }
+            terms={preview.terms}
+            numberOfLines={3}
+          />
+        ) : null}
         <View style={styles.footer}>
-          <Text style={styles.meta}>
-            {formatDateTime(alert.created_at)} · {getLanguageLabel(alert.language)}
-          </Text>
+          <Text style={styles.meta}>{formatDateTime(alert.created_at)}</Text>
           <Ionicons
             name="chevron-forward"
             size={18}
@@ -138,6 +149,11 @@ const useStyles = makeStyles((palette) => ({
     color: palette.text,
     fontFamily: FONTS.semibold,
     ...TYPE.bodyLarge,
+  },
+  quote: {
+    color: palette.text,
+    fontFamily: FONTS.regular,
+    ...TYPE.body,
   },
   summary: {
     color: palette.textMuted,

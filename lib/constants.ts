@@ -5,9 +5,15 @@ export const API_BASE_URL = resolveApiBaseUrl(
 );
 export const APP_ENVIRONMENT =
   process.env.EXPO_PUBLIC_APP_ENV?.trim().toLowerCase() ?? 'production';
-// The login screen's server option exists only in demo and development builds.
+// The login screen's server option exists in demo, preview and development builds.
+// Production builds always use the live server.
 export const SERVER_SWITCHING_ENABLED =
-  APP_ENVIRONMENT === 'demo' || APP_ENVIRONMENT === 'development';
+  APP_ENVIRONMENT === 'demo' ||
+  APP_ENVIRONMENT === 'preview' ||
+  APP_ENVIRONMENT === 'development';
+// Pre-filled in the login screen's Local address field (the demo laptop on Wi-Fi).
+export const LOCAL_SERVER_SUGGESTION =
+  process.env.EXPO_PUBLIC_LOCAL_SERVER_URL?.trim() ?? '';
 export const REFRESH_INTERVAL_MS = 5000;
 export const DETECTION_RECENCY_THRESHOLD_MS = 30_000;
 export const MAX_ALERTS_IN_MEMORY = 250;

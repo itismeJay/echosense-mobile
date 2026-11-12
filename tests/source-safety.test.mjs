@@ -99,7 +99,7 @@ test('every API call and push registration uses the selected server', async () =
   assert.match(layout, /loadSavedServer\(\)\s+\.then\(\(\) =>\s+Promise\.all\(\[restoreSession\(\)/);
 });
 
-test('the server option is only on the login screen of demo and development builds', async () => {
+test('the server option is only on the login screen of demo, preview and development builds', async () => {
   const login = await read('app/login.tsx');
   const constants = await read('lib/constants.ts');
   assert.match(login, /\{SERVER_SWITCHING_ENABLED \? \(\s+<ServerOption/);
@@ -107,7 +107,7 @@ test('the server option is only on the login screen of demo and development buil
   assert.match(login, /checkHealth: checkServerHealth/);
   assert.match(
     constants,
-    /SERVER_SWITCHING_ENABLED =\s+APP_ENVIRONMENT === 'demo' \|\| APP_ENVIRONMENT === 'development'/
+    /SERVER_SWITCHING_ENABLED =\s+APP_ENVIRONMENT === 'demo' \|\|\s+APP_ENVIRONMENT === 'preview' \|\|\s+APP_ENVIRONMENT === 'development';/
   );
 });
 
@@ -120,7 +120,7 @@ test('alert detail shows the web review actions and super admins see the school'
   assert.match(details, /showsSchoolOnAlerts\(user\)/);
   assert.match(card, /alert\.school_name/);
   assert.match(list, /showSchool=\{showSchool\}/);
-  assert.match(list, /fetchAlerts\(tab\)/);
+  assert.match(list, /fetchAlerts\(\s*tab,/);
   assert.match(list, /label: 'Needs review'/);
   assert.match(list, /label: 'All'/);
 });
@@ -372,6 +372,53 @@ test('the alert list is cleared when the signed-in account changes', async () =>
   assert.match(list, /const accountKey = user\?\.id \?\? ''/);
   assert.match(
     list,
-    /requestId\.current \+= 1;\s+setAlerts\(\[\]\);\s+setTab\('needs-review'\);\s+setSeverity\('all'\);[\s\S]{0,120}\}, \[accountKey\]\);/
+    /requestId\.current \+= 1;\s+setAlerts\(\[\]\);\s+setTab\('needs-review'\);\s+setFilters\(EMPTY_FILTERS\);[\s\S]{0,120}\}, \[accountKey\]\);/
   );
+});
+
+test('the admin tab is labeled System info, never Settings', async () => {
+  const layout = await read('app/_layout.tsx');
+  assert.match(layout, /settings: 'System info',/);
+  assert.doesNotMatch(layout, /settings: 'Settings'/);
+  const screen = await read('app/settings.tsx');
+  assert.match(screen, /title="System info"/);
+});
+
+test('alerts screen has school, classroom and date filters wired to the shared rules', async () => {
+  const alerts = await read('app/alerts.tsx');
+  assert.match(alerts, /<SchoolFilter/);
+  assert.match(alerts, /showsClassroomFilter\(user, classrooms\.length\)/);
+  assert.match(alerts, /\{showClassroomFilter \? \(/);
+  assert.match(alerts, /<DateFilterPill\s+label="From"/);
+  assert.match(alerts, /<DateFilterPill\s+label="To"/);
+  assert.match(alerts, /filterAlerts\(alerts, filters\)/);
+  // School and dates go to the backend; a school only for super admins.
+  assert.match(alerts, /schoolFilterEnabled = showsSchoolFilter\(user\)/);
+  assert.match(
+    alerts,
+    /fetchAlerts\(\s*tab,\s*\{ from: filters\.from, to: filters\.to, schoolId: filters\.schoolId \},\s*schoolFilterEnabled\s*\)/
+  );
+  // A new account starts with no filters.
+  assert.match(alerts, /setFilters\(EMPTY_FILTERS\);\s*setError\(false\);/);
+});
+
+test('classrooms and reports offer the school filter (All schools by default)', async () => {
+  const classrooms = await read('app/classrooms.tsx');
+  assert.match(classrooms, /const \[schoolId, setSchoolId\] = useState\(''\)/);
+  assert.match(classrooms, /<SchoolFilter user=\{user\} value=\{schoolId\} onChange=\{setSchoolId\} \/>/);
+  assert.match(classrooms, /classroomsInSchool\(classrooms \?\? \[\], schoolId\)/);
+  const reports = await read('app/analytics.tsx');
+  assert.match(reports, /const \[schoolId, setSchoolId\] = useState\(''\)/);
+  assert.match(reports, /<SchoolFilter/);
+  assert.match(reports, /fetchStats\(schoolId, schoolFilterEnabled\)/);
+  const filter = await read('components/SchoolFilter.tsx');
+  assert.match(filter, /if \(!enabled\) return null;/);
+  assert.match(filter, /\{ value: '', label: ALL_SCHOOLS_LABEL \}/);
+});
+
+test('device move and remove stay web-only on mobile', async () => {
+  const room = await read('app/classroom/[id].tsx');
+  assert.match(room, /Move or remove boxes in the EchoSense web dashboard\./);
+  const api = await read('lib/api.ts');
+  assert.doesNotMatch(api, /\/move|\/remove|\/reset/);
 });

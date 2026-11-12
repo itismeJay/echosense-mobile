@@ -18,21 +18,34 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { showsSchoolOnAlerts, teacherRoomsNote } from '../lib/access';
 import { fetchAlerts } from '../lib/api';
+import {
+  EMPTY_FILTERS,
+  classroomOptions,
+  filterAlerts,
+  filtersActive,
+  showsClassroomFilter,
+  showsSchoolFilter,
+  withFrom,
+  withTo,
+  type AlertFilters,
+  type SeverityFilter,
+} from '../lib/alertFilters';
 import { MAX_ALERTS_IN_MEMORY, REFRESH_INTERVAL_MS } from '../lib/constants';
-import { normalizeSeverity, sortAlertsNewestFirst } from '../lib/presentation';
+import { sortAlertsNewestFirst } from '../lib/presentation';
 import type { AlertListTab } from '../lib/review';
 import { FONTS, SPACE, TYPE } from '../lib/theme';
-import type { Alert, Severity } from '../lib/types';
+import type { Alert } from '../lib/types';
 import { makeStyles, useTheme } from '../lib/useTheme';
 import AlertCard from '../components/AlertCard';
+import DateFilterPill from '../components/DateFilterPill';
 import FilterPill from '../components/FilterPill';
 import LoadingScreen from '../components/LoadingScreen';
 import OfflineBanner from '../components/OfflineBanner';
+import OptionSheet from '../components/OptionSheet';
+import SchoolFilter from '../components/SchoolFilter';
 import ScreenState from '../components/ScreenState';
 import { ScreenHeader } from '../components/ui';
 import { AuthContext } from './_layout';
-
-type SeverityFilter = 'all' | Severity;
 
 const SEVERITY_FILTERS: { key: SeverityFilter; label: string }[] = [
   { key: 'all', label: 'Any severity' },
@@ -55,13 +68,16 @@ export default function AlertsScreen() {
     params.tab === 'all' ? 'all' : 'needs-review'
   );
   const [alerts, setAlerts] = useState<Alert[]>([]);
-  const [severity, setSeverity] = useState<SeverityFilter>('all');
+  const [filters, setFilters] = useState<AlertFilters>(EMPTY_FILTERS);
+  const [classroomSheetOpen, setClassroomSheetOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const requestId = useRef(0);
   const showSchool = showsSchoolOnAlerts(user);
+  const schoolFilterEnabled = showsSchoolFilter(user);
+  const { severity } = filters;
   // Nothing loads while signed out or while the password change is pending;
   // the backend would answer 401 or 403 password_change_required.
   const canLoad = isAuthenticated && user?.must_change_password !== true;
@@ -79,7 +95,7 @@ export default function AlertsScreen() {
     requestId.current += 1;
     setAlerts([]);
     setTab('needs-review');
-    setSeverity('all');
+    setFilters(EMPTY_FILTERS);
     setError(false);
     setLastUpdated(null);
     setLoading(true);
@@ -91,8 +107,12 @@ export default function AlertsScreen() {
       const current = ++requestId.current;
       if (showRefresh) setRefreshing(true);
       try {
-        const data = await fetchAlerts(tab);
-        // A slower response for the other tab must not replace this one.
+        const data = await fetchAlerts(
+          tab,
+          { from: filters.from, to: filters.to, schoolId: filters.schoolId },
+          schoolFilterEnabled
+        );
+        // A slower response for another tab or filter must not replace this one.
         if (current !== requestId.current) return;
         setAlerts(sortAlertsNewestFirst(data).slice(0, MAX_ALERTS_IN_MEMORY));
         setLastUpdated(new Date());
@@ -106,7 +126,7 @@ export default function AlertsScreen() {
         }
       }
     },
-    [canLoad, tab]
+    [canLoad, tab, filters.from, filters.to, filters.schoolId, schoolFilterEnabled]
   );
 
   useFocusEffect(
@@ -124,27 +144,46 @@ export default function AlertsScreen() {
     setLoading(true);
   }
 
-  const filtered = useMemo(
-    () =>
-      severity === 'all'
-        ? alerts
-        : alerts.filter((alert) => normalizeSeverity(alert.severity) === severity),
-    [alerts, severity]
+  /** School and dates are fetched again from the server; the old list is cleared first. */
+  function updateServerFilters(next: AlertFilters) {
+    if (
+      next.from !== filters.from ||
+      next.to !== filters.to ||
+      next.schoolId !== filters.schoolId
+    ) {
+      setAlerts([]);
+      setLoading(true);
+    }
+    setFilters(next);
+  }
+
+  const filtered = useMemo(() => filterAlerts(alerts, filters), [alerts, filters]);
+  const classrooms = useMemo(
+    () => classroomOptions(alerts, filters.classroom),
+    [alerts, filters.classroom]
   );
+  const showClassroomFilter = showsClassroomFilter(user, classrooms.length);
+  const anyFilter = filtersActive(filters);
+  // Any filter besides severity (classroom, dates, school).
+  const otherFilters = filtersActive({ ...filters, severity: 'all' });
 
   const emptyTitle =
-    severity !== 'all'
+    otherFilters
+      ? 'No alerts match these filters.'
+      : severity !== 'all'
       ? `No ${severity} alerts here.`
       : tab === 'needs-review'
         ? 'Nothing needs review.'
         : 'No alerts yet.';
   const emptyMessage =
-    severity !== 'all'
+    otherFilters
+      ? 'Change or clear the filters to see the rest.'
+      : severity !== 'all'
       ? 'Choose “Any severity” to see the rest.'
       : tab === 'needs-review'
         ? 'New alerts will appear here. Pull down to check again.'
         : 'Alerts from your classrooms will appear here.';
-  const roomsNote = severity === 'all' ? teacherRoomsNote(user) : null;
+  const roomsNote = !anyFilter ? teacherRoomsNote(user) : null;
   const emptyDetail = roomsNote ? `${emptyMessage} ${roomsNote}` : emptyMessage;
 
   return (
@@ -154,7 +193,7 @@ export default function AlertsScreen() {
           <ScreenHeader
             title="Alerts"
             subtitle={
-              showSchool
+              showSchool && !filters.schoolId
                 ? 'Every school, newest first.'
                 : 'Possible classroom concerns, newest first.'
             }
@@ -194,10 +233,72 @@ export default function AlertsScreen() {
               key={filter.key}
               label={filter.label}
               selected={severity === filter.key}
-              onPress={() => setSeverity(filter.key)}
+              onPress={() => setFilters({ ...filters, severity: filter.key })}
             />
           ))}
         </ScrollView>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={[styles.filters, styles.secondFilters]}
+          style={styles.filterBar}
+        >
+          <SchoolFilter
+            user={user}
+            value={filters.schoolId}
+            onChange={(schoolId) =>
+              // Classrooms belong to one school, so a new school clears the classroom.
+              updateServerFilters({ ...filters, schoolId, classroom: '' })
+            }
+          />
+          {showClassroomFilter ? (
+            <FilterPill
+              label={filters.classroom || 'All classrooms'}
+              selected={filters.classroom !== ''}
+              opensChoice
+              accessibilityLabel={`Classroom filter, ${filters.classroom || 'all classrooms'}`}
+              onPress={() => setClassroomSheetOpen(true)}
+            />
+          ) : null}
+          <DateFilterPill
+            label="From"
+            value={filters.from}
+            max={filters.to || undefined}
+            onChange={(day) => updateServerFilters(withFrom(filters, day))}
+          />
+          <DateFilterPill
+            label="To"
+            value={filters.to}
+            min={filters.from || undefined}
+            onChange={(day) => updateServerFilters(withTo(filters, day))}
+          />
+          {anyFilter ? (
+            <FilterPill
+              label="Clear filters"
+              selected={false}
+              accessibilityLabel="Clear filters"
+              onPress={() => updateServerFilters(EMPTY_FILTERS)}
+            />
+          ) : null}
+        </ScrollView>
+
+        <OptionSheet
+          visible={classroomSheetOpen}
+          title="Classroom"
+          selected={filters.classroom}
+          options={[
+            { value: '', label: 'All classrooms' },
+            ...classrooms.map((name) => ({ value: name, label: name })),
+          ]}
+          note={
+            classrooms.length === 0
+              ? 'Classrooms appear here once they have alerts in this list.'
+              : null
+          }
+          onSelect={(classroom) => setFilters({ ...filters, classroom })}
+          onClose={() => setClassroomSheetOpen(false)}
+        />
 
         {error && alerts.length > 0 ? (
           <View style={styles.banner}>
@@ -312,6 +413,9 @@ const useStyles = makeStyles((palette) => ({
     gap: SPACE.sm,
     paddingHorizontal: SPACE.lg,
     paddingVertical: SPACE.md,
+  },
+  secondFilters: {
+    paddingTop: 0,
   },
   banner: {
     paddingHorizontal: SPACE.lg,

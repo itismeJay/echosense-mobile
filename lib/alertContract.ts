@@ -70,6 +70,15 @@ function optionalString(
     : undefined;
 }
 
+function optionalRecord(
+  value: Record<string, unknown>,
+  field: string
+): Record<string, unknown> | null | undefined {
+  const fieldValue = value[field];
+  if (fieldValue === null) return null;
+  return isRecord(fieldValue) ? { ...fieldValue } : undefined;
+}
+
 function optionalNumber(
   value: Record<string, unknown>,
   field: string
@@ -277,6 +286,9 @@ function parseAlert(value: unknown, index: number, endpoint: string): Alert {
     severity_evidence: evidenceResult.evidence,
     severity_evidence_state: evidenceResult.state,
     review_notice: optionalString(value, 'review_notice'),
+    severity_reasons: optionalStringArray(value, 'severity_reasons'),
+    tone_evidence: optionalRecord(value, 'tone_evidence'),
+    laughter_context: optionalRecord(value, 'laughter_context'),
     confidence: value.confidence,
     duration: value.duration,
     location:

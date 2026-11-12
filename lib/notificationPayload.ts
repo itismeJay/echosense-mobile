@@ -383,7 +383,26 @@ export function isExpectedNotificationCopy(
     return false;
   }
   const expected = EXPECTED_NOTIFICATION_COPY[severity];
-  return title === expected.title && body === expected.body;
+  if (title === expected.title && body === expected.body) return true;
+  return isTeacherFriendlyNotificationCopy(title, body, severity);
+}
+
+// Lock-screen format: "MEDIUM — Possible concern in Grade 6" / "Tap to review".
+// Only the severity and classroom name; never the student's words.
+export const TAP_TO_REVIEW_BODY = 'Tap to review';
+const TEACHER_FRIENDLY_TITLE = /^(HIGH|MEDIUM|LOW) — Possible concern in [^\n\r“”"]{1,80}$/;
+
+export function isTeacherFriendlyNotificationCopy(
+  title: string,
+  body: string,
+  severity: Exclude<AlertSeverity, 'unknown'>
+): boolean {
+  const match = TEACHER_FRIENDLY_TITLE.exec(title);
+  return (
+    body === TAP_TO_REVIEW_BODY &&
+    match !== null &&
+    match[1] === severity.toUpperCase()
+  );
 }
 
 export function isExpectedNotificationCopyForData(

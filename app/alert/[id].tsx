@@ -18,11 +18,17 @@ import {
   getReviewNotice,
   getSeverityEvidenceUnavailableMessage,
   getYamnetExplanation,
-  HUMAN_REVIEW_WORDING,
   severityReasonLabel,
   supportingEvidenceLabel,
   termCategoryEvidenceLabel,
 } from '../../lib/alertEvidence';
+import {
+  AUTOMATED_REVIEW_LINE,
+  getHighlightTerms,
+  getHowItWasSaid,
+  getPlainReason,
+  WHAT_TO_DO,
+} from '../../lib/alertSummary';
 import {
   formatDateTime,
   getAlertExplanation,
@@ -39,8 +45,9 @@ import type { Alert } from '../../lib/types';
 import { makeStyles, useTheme } from '../../lib/useTheme';
 import LoadingScreen from '../../components/LoadingScreen';
 import ScreenState from '../../components/ScreenState';
+import HighlightedText from '../../components/HighlightedText';
 import SeverityBadge from '../../components/SeverityBadge';
-import { Button, Card, Divider, InfoRow, Notice, SectionTitle } from '../../components/ui';
+import { Button, Card, Divider, Notice, SectionTitle } from '../../components/ui';
 import { AuthContext } from '../_layout';
 
 export default function AlertDetailScreen() {
@@ -146,6 +153,11 @@ export default function AlertDetailScreen() {
     typeof trustedEventId === 'string' &&
     alert.event_id?.toLowerCase() === trustedEventId.toLowerCase();
 
+  const transcript = alert ? getExactTranscript(alert) : null;
+  const highlightTerms = alert ? getHighlightTerms(alert) : [];
+  const howSaid = alert ? getHowItWasSaid(alert) : null;
+  const plainReason = alert ? getPlainReason(alert) : null;
+
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <View style={styles.topBar}>
@@ -224,11 +236,45 @@ export default function AlertDetailScreen() {
             </View>
           ) : null}
 
-          <View style={styles.hero}>
+          <View style={styles.section}>
+            <SectionTitle>What was said</SectionTitle>
+            <Card>
+              {transcript ? (
+                <HighlightedText
+                  selectable
+                  style={styles.transcript}
+                  text={`“${transcript}”`}
+                  terms={highlightTerms}
+                />
+              ) : (
+                <Text style={styles.unavailable}>
+                  {highlightTerms.length > 0
+                    ? `No transcript stored. Matched words: ${highlightTerms.join(', ')}`
+                    : 'No transcript was stored for this alert.'}
+                </Text>
+              )}
+              <Text style={styles.small}>{getLanguageLabel(alert.language)}</Text>
+            </Card>
+          </View>
+
+          {howSaid ? (
+            <View style={styles.section}>
+              <SectionTitle>How it was said</SectionTitle>
+              <Text style={styles.lead}>{howSaid}</Text>
+            </View>
+          ) : null}
+
+          <View style={styles.section}>
             <View style={styles.tagRow}>
               <SeverityBadge severity={alert.severity} />
               <Text style={styles.reviewState}>{reviewStatusLabel(alert.status)}</Text>
             </View>
+            <Text style={styles.lead}>
+              {plainReason ?? getAlertExplanation(alert.severity)}
+            </Text>
+          </View>
+
+          <View style={styles.hero}>
             <Text accessibilityRole="header" style={styles.title}>
               {alert.classroom_name?.trim() ||
                 alert.location?.trim() ||
@@ -240,99 +286,42 @@ export default function AlertDetailScreen() {
               </Text>
             ) : null}
             <Text style={styles.time}>{formatDateTime(alert.created_at)}</Text>
+          </View>
 
-            <View style={styles.actions}>
-              {getReviewActions(alert.status).map((action) => (
-                <Button
-                  key={action.status}
-                  label={action.label}
-                  variant={action.primary ? 'primary' : 'secondary'}
-                  icon={
-                    action.status === 'active'
-                      ? 'arrow-undo-outline'
-                      : action.status === 'resolved'
-                        ? 'checkmark-done-outline'
-                        : 'checkmark-outline'
-                  }
-                  pending={pendingStatus === action.status}
-                  disabled={pendingStatus !== null}
-                  onPress={() => changeStatus(action.status)}
-                />
-              ))}
-            </View>
+          <View style={styles.section}>
+            <SectionTitle>What to do</SectionTitle>
+            {WHAT_TO_DO.map((step) => (
+              <View key={step} style={styles.bulletRow}>
+                <View style={styles.bullet} />
+                <Text style={styles.evidenceValue}>{step}</Text>
+              </View>
+            ))}
+          </View>
+
+          <View style={styles.actions}>
+            {getReviewActions(alert.status).map((action) => (
+              <Button
+                key={action.status}
+                label={action.label}
+                variant={action.primary ? 'primary' : 'secondary'}
+                icon={
+                  action.status === 'active'
+                    ? 'arrow-undo-outline'
+                    : action.status === 'resolved'
+                      ? 'checkmark-done-outline'
+                      : 'checkmark-outline'
+                }
+                pending={pendingStatus === action.status}
+                disabled={pendingStatus !== null}
+                onPress={() => changeStatus(action.status)}
+              />
+            ))}
             {reviewMessage ? (
               <Notice tone={reviewMessage.tone}>{reviewMessage.text}</Notice>
             ) : null}
-            <Notice>{getReviewNotice(alert)}</Notice>
           </View>
 
-          <View style={styles.section}>
-            <SectionTitle>What was heard</SectionTitle>
-            <Text style={styles.muted}>{getAlertExplanation(alert.severity)}</Text>
-            <Card>
-              <Text
-                selectable
-                style={getExactTranscript(alert) ? styles.transcript : styles.unavailable}
-              >
-                {getExactTranscript(alert)
-                  ? `“${getExactTranscript(alert)}”`
-                  : 'No transcript was stored for this alert.'}
-              </Text>
-              <Text style={styles.small}>
-                {getLanguageLabel(alert.language)}
-                {typeof alert.language_confidence === 'number'
-                  ? ` · ${formatConfidence(alert.language_confidence)} sure of the language`
-                  : ''}
-              </Text>
-            </Card>
-            <Text style={styles.small}>{EVIDENCE_REVIEW_NOTE}</Text>
-          </View>
-
-          <SeverityEvidenceSection alert={alert} />
-
-          <View style={styles.section}>
-            <SectionTitle>Details</SectionTitle>
-            <Card>
-              <InfoRow
-                label="Monitored words matched"
-                value={
-                  getMatchedTermLabels(alert).join(', ') ||
-                  'No monitored words were matched.'
-                }
-              />
-              <Divider />
-              <InfoRow
-                label="Sound classification"
-                value={getYamnetExplanation(alert.yamnet_ran)}
-              />
-              <Divider />
-              <InfoRow
-                label="Categories"
-                value={
-                  alert.categories?.length
-                    ? alert.categories.map(humanizeStatus).join(', ')
-                    : 'No categories were stored.'
-                }
-              />
-              {alert.tone?.trim() || alert.emotion?.trim() ? (
-                <>
-                  <Divider />
-                  <InfoRow
-                    label="Tone"
-                    value={humanizeStatus(alert.tone?.trim() || alert.emotion?.trim() || '')}
-                  />
-                </>
-              ) : null}
-              <Divider />
-              <InfoRow
-                label="Event ID"
-                value={alert.event_id || 'Not recorded for this older alert'}
-                selectable
-              />
-            </Card>
-          </View>
-
-          <Text style={styles.small}>{HUMAN_REVIEW_WORDING}</Text>
+          <Text style={styles.small}>{AUTOMATED_REVIEW_LINE}</Text>
 
           {canViewTechnicalDetails(user) ? (
             <TechnicalDetails
@@ -435,7 +424,28 @@ function TechnicalDetails({
 }) {
   const palette = useTheme();
   const styles = useStyles();
+  const tone = alert.tone_evidence ?? {};
+  const laughter = alert.laughter_context ?? {};
+  const score = (value: unknown) =>
+    typeof value === 'number' ? formatConfidence(value) : 'Not available';
   const technicalRows = [
+    ['Monitored words matched', getMatchedTermLabels(alert).join(', ') || 'None'],
+    [
+      'Categories',
+      alert.categories?.length ? alert.categories.map(humanizeStatus).join(', ') : 'None',
+    ],
+    [
+      'Language confidence',
+      typeof alert.language_confidence === 'number'
+        ? formatConfidence(alert.language_confidence)
+        : 'Not available',
+    ],
+    ['Emotion', humanizeStatus(String(tone.emotion ?? alert.emotion ?? alert.tone ?? '')) || 'Not available'],
+    ['Emotion score', score(tone.emotion_score)],
+    ['Angry score', score(tone.angry_score)],
+    ['Shout score', score(tone.shout_score)],
+    ['Laughter score', score(laughter.score)],
+    ['Sound classification', getYamnetExplanation(alert.yamnet_ran)],
     ['Detection confidence', formatConfidence(alert.confidence)],
     ['YAMNet class', alert.yamnet_class?.trim() || 'Not available'],
     [
@@ -454,6 +464,9 @@ function TechnicalDetails({
         ? `${alert.duration.toFixed(1)} seconds`
         : 'Not available',
     ],
+    ['Alert ID', String(alert.id)],
+    ['Event ID', alert.event_id || 'Not recorded'],
+    ['Review status', reviewStatusLabel(alert.status)],
   ];
 
   return (
@@ -476,6 +489,9 @@ function TechnicalDetails({
       </Pressable>
       {expanded ? (
         <View style={styles.technicalBody}>
+          <Text style={styles.small}>{getReviewNotice(alert)}</Text>
+          <Text style={styles.small}>{EVIDENCE_REVIEW_NOTE}</Text>
+          <SeverityEvidenceSection alert={alert} />
           {technicalRows.map(([label, value], index) => (
             <View key={label}>
               {index > 0 ? <Divider /> : null}
@@ -595,6 +611,11 @@ const useStyles = makeStyles((palette) => ({
   },
   section: {
     gap: SPACE.sm,
+  },
+  lead: {
+    color: palette.text,
+    fontFamily: FONTS.medium,
+    ...TYPE.bodyLarge,
   },
   muted: {
     color: palette.textMuted,

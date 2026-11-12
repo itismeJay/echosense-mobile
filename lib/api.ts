@@ -13,7 +13,6 @@ import {
   handleAuthFailure,
 } from './session.ts';
 import {
-  alertListParams,
   buildReviewRequest,
   type AlertListTab,
   type ReviewStatus,
@@ -30,6 +29,14 @@ import {
   type Classroom,
   type RoomDevice,
 } from './deviceSetup';
+import {
+  EMPTY_FILTERS,
+  alertQueryParams,
+  parseSchools,
+  statsQueryParams,
+  type AlertFilters,
+  type SchoolOption,
+} from './alertFilters.ts';
 
 const client = axios.create({
   timeout: 20_000,
@@ -71,11 +78,17 @@ client.interceptors.response.use(
   }
 );
 
+/**
+ * School and dates are sent to the backend; pass `allowSchool` only for super admins
+ * (the backend scopes everyone else to their own school or rooms anyway).
+ */
 export async function fetchAlerts(
-  tab: AlertListTab = 'all'
+  tab: AlertListTab = 'all',
+  filters: Pick<AlertFilters, 'from' | 'to' | 'schoolId'> = EMPTY_FILTERS,
+  allowSchool = false
 ): Promise<Alert[]> {
   const { data } = await client.get<unknown>('/alerts/', {
-    params: alertListParams(tab),
+    params: alertQueryParams(tab, filters, allowSchool),
   });
   return parseAlertListResponse(data, '/alerts/');
 }
@@ -143,9 +156,17 @@ export async function fetchLogs(): Promise<Alert[]> {
   return parseAlertListResponse(data, '/logs/');
 }
 
-export async function fetchStats(): Promise<LogStats> {
-  const { data } = await client.get<LogStats>('/logs/stats');
+export async function fetchStats(schoolId = '', allowSchool = false): Promise<LogStats> {
+  const { data } = await client.get<LogStats>('/logs/stats', {
+    params: statsQueryParams(schoolId, allowSchool),
+  });
   return data;
+}
+
+/** Every school, for the super admin's school filter. */
+export async function fetchSchools(): Promise<SchoolOption[]> {
+  const { data } = await client.get<unknown>('/schools');
+  return parseSchools(data);
 }
 
 export async function fetchAvailableAlert(id: number): Promise<Alert | null> {

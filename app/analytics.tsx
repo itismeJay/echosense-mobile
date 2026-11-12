@@ -1,14 +1,16 @@
 import { router, useFocusEffect } from 'expo-router';
-import React, { useCallback, useContext, useState } from 'react';
+import React, { useCallback, useContext, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { canViewReports } from '../lib/access';
+import { showsSchoolFilter } from '../lib/alertFilters';
 import { fetchStats } from '../lib/api';
 import { FONTS, RADIUS, SPACE, TYPE, severityColors } from '../lib/theme';
 import type { LogStats, Severity } from '../lib/types';
 import { makeStyles, useTheme } from '../lib/useTheme';
 import LoadingScreen from '../components/LoadingScreen';
 import ScreenState from '../components/ScreenState';
+import SchoolFilter from '../components/SchoolFilter';
 import StatCard from '../components/StatCard';
 import { Button, Card, Notice, ScreenHeader, SectionTitle } from '../components/ui';
 import { AuthContext } from './_layout';
@@ -28,6 +30,10 @@ export default function ReportsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(false);
   const allowed = canViewReports(user);
+  const schoolFilterEnabled = showsSchoolFilter(user);
+  // Super admins: '' is All schools.
+  const [schoolId, setSchoolId] = useState('');
+  const requestId = useRef(0);
 
   const load = useCallback(
     async (showRefresh = false) => {
@@ -36,18 +42,24 @@ export default function ReportsScreen() {
         setLoading(false);
         return;
       }
+      const current = ++requestId.current;
       if (showRefresh) setRefreshing(true);
       try {
-        setStats(await fetchStats());
+        const next = await fetchStats(schoolId, schoolFilterEnabled);
+        // A slower answer for the previous school must not replace this one.
+        if (current !== requestId.current) return;
+        setStats(next);
         setError(false);
       } catch {
-        setError(true);
+        if (current === requestId.current) setError(true);
       } finally {
-        setLoading(false);
-        setRefreshing(false);
+        if (current === requestId.current) {
+          setLoading(false);
+          setRefreshing(false);
+        }
       }
     },
-    [allowed]
+    [allowed, schoolId, schoolFilterEnabled]
   );
 
   useFocusEffect(
@@ -101,10 +113,27 @@ export default function ReportsScreen() {
           title="Reports"
           subtitle={
             user?.is_super_admin
-              ? 'A summary of alerts across every school.'
+              ? schoolId
+                ? 'A summary of this school’s alerts.'
+                : 'A summary of alerts across every school.'
               : 'A summary of your school’s alerts.'
           }
         />
+        {schoolFilterEnabled ? (
+          <View style={styles.filterRow}>
+            <SchoolFilter
+              user={user}
+              value={schoolId}
+              onChange={(next) => {
+                if (next === schoolId) return;
+                // Never show one school's numbers under another school's name.
+                setStats(null);
+                setError(false);
+                setSchoolId(next);
+              }}
+            />
+          </View>
+        ) : null}
 
         {error && !stats ? (
           <ScreenState
@@ -118,6 +147,8 @@ export default function ReportsScreen() {
             }}
             tone="error"
           />
+        ) : !stats ? (
+          <Text style={styles.empty}>Loading reports…</Text>
         ) : (
           <>
             {error ? (
@@ -184,6 +215,9 @@ export default function ReportsScreen() {
 }
 
 const useStyles = makeStyles((palette) => ({
+  filterRow: {
+    flexDirection: 'row',
+  },
   safe: {
     flex: 1,
     backgroundColor: palette.background,

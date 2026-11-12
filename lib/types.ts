@@ -24,6 +24,10 @@ export interface Alert {
   severity_evidence?: SeverityEvidence | null;
   severity_evidence_state: SeverityEvidenceState;
   review_notice?: string | null;
+  // Read-only evidence passed through from the backend when present.
+  severity_reasons?: string[] | null;
+  tone_evidence?: Record<string, unknown> | null;
+  laughter_context?: Record<string, unknown> | null;
   confidence: number;
   duration: number;
   location: string;

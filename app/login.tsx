@@ -17,7 +17,7 @@ import {
   logout,
   wakeup,
 } from '../lib/auth';
-import { SERVER_SWITCHING_ENABLED } from '../lib/constants';
+import { LOCAL_SERVER_SUGGESTION, SERVER_SWITCHING_ENABLED } from '../lib/constants';
 import {
   SERVER_RULES,
   checkServerHealth,
@@ -199,7 +199,7 @@ function ServerOption({
     isLiveServer(serverUrl) ? 'live' : 'local'
   );
   const [address, setAddress] = useState(
-    isLiveServer(serverUrl) ? '' : serverUrl
+    isLiveServer(serverUrl) ? LOCAL_SERVER_SUGGESTION : serverUrl
   );
   const [checking, setChecking] = useState(false);
   const [message, setMessage] = useState<{ tone: 'neutral' | 'danger'; text: string } | null>(null);

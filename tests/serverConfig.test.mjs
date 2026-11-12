@@ -199,15 +199,37 @@ test('demo EAS profile is an APK that starts on the live server', async () => {
   assert.equal(demo.env.EXPO_PUBLIC_API_BASE_URL, LIVE_SERVER_URL);
 });
 
-test('preview and production profiles are unchanged and HTTPS only', async () => {
+test('preview profile is an APK that starts live and suggests the local demo server', async () => {
   const eas = JSON.parse(await readFile(path.join(root, 'eas.json'), 'utf8'));
   assert.deepEqual(eas.build.preview, {
     distribution: 'internal',
+    android: { buildType: 'apk' },
     env: {
       EXPO_PUBLIC_APP_ENV: 'preview',
       EXPO_PUBLIC_API_BASE_URL: LIVE_SERVER_URL,
+      EXPO_PUBLIC_LOCAL_SERVER_URL: LOCAL,
     },
   });
+  // The suggestion is a valid LAN address, so Check and save accepts it as is.
+  assert.deepEqual(parseServerAddress(eas.build.preview.env.EXPO_PUBLIC_LOCAL_SERVER_URL), {
+    ok: true,
+    url: LOCAL,
+  });
+});
+
+test('server switching is on for demo, preview and development, never production', async () => {
+  const constants = await readFile(path.join(root, 'lib/constants.ts'), 'utf8');
+  const rule = /SERVER_SWITCHING_ENABLED =([\s\S]*?);/.exec(constants)?.[1] ?? '';
+  for (const env of ['demo', 'preview', 'development']) {
+    assert.match(rule, new RegExp(`APP_ENVIRONMENT === '${env}'`));
+  }
+  assert.doesNotMatch(rule, /production/);
+  const login = await readFile(path.join(root, 'app/login.tsx'), 'utf8');
+  assert.match(login, /isLiveServer\(serverUrl\) \? LOCAL_SERVER_SUGGESTION : serverUrl/);
+});
+
+test('production profile is unchanged and HTTPS only', async () => {
+  const eas = JSON.parse(await readFile(path.join(root, 'eas.json'), 'utf8'));
   assert.deepEqual(eas.build.production, {
     autoIncrement: true,
     env: {
@@ -217,10 +239,11 @@ test('preview and production profiles are unchanged and HTTPS only', async () =>
   });
 });
 
-test('cleartext is allowed for demo and LAN development builds only', async () => {
+test('cleartext is allowed for demo, preview and LAN development builds only', async () => {
   const config = await readFile(path.join(root, 'app.config.ts'), 'utf8');
   assert.match(config, /const isDemo = appEnvironment === 'demo';/);
-  assert.match(config, /const usesLanHttp = isDevelopment \|\| isDemo;/);
+  assert.match(config, /const isPreview = appEnvironment === 'preview';/);
+  assert.match(config, /const usesLanHttp = isDevelopment \|\| isDemo \|\| isPreview;/);
   assert.match(config, /usesCleartextTraffic: usesLanHttp/);
   assert.match(config, /if \(!isDevelopment && !apiBaseUrl\.startsWith\('https:\/\/'\)\)/);
   assert.doesNotMatch(config, /NSAllowsArbitraryLoads/);

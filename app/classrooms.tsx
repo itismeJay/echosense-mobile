@@ -3,9 +3,11 @@ import { router } from 'expo-router';
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import SchoolFilter from '../components/SchoolFilter';
 import ScreenState from '../components/ScreenState';
 import { ScreenHeader } from '../components/ui';
 import { canManageClassrooms } from '../lib/access';
+import { classroomsInSchool } from '../lib/alertFilters';
 import { fetchClassrooms } from '../lib/api';
 import type { Classroom } from '../lib/deviceSetup';
 import { FONTS, RADIUS, SPACE, TYPE } from '../lib/theme';
@@ -20,6 +22,8 @@ export default function ClassroomsScreen() {
   const [classrooms, setClassrooms] = useState<Classroom[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  // Super admins: '' is All schools.
+  const [schoolId, setSchoolId] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -51,7 +55,7 @@ export default function ClassroomsScreen() {
   }
 
   const showSchool = Boolean(user?.is_super_admin);
-  const active = (classrooms ?? []).filter((room) => room.is_active);
+  const active = classroomsInSchool(classrooms ?? [], schoolId).filter((room) => room.is_active);
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
@@ -69,6 +73,11 @@ export default function ClassroomsScreen() {
         }
       >
         <ScreenHeader title="Classrooms" subtitle="Pick a classroom to add its EchoSense box." />
+        {showSchool ? (
+          <View style={styles.filterRow}>
+            <SchoolFilter user={user} value={schoolId} onChange={setSchoolId} />
+          </View>
+        ) : null}
         {failed && !classrooms ? (
           <ScreenState
             tone="error"
@@ -80,6 +89,12 @@ export default function ClassroomsScreen() {
           />
         ) : !classrooms ? (
           <Text style={styles.muted}>Loading classrooms…</Text>
+        ) : active.length === 0 && schoolId ? (
+          <ScreenState
+            icon="school-outline"
+            title="No classrooms in this school yet."
+            message="Choose All schools to see the rest, or add classrooms in the EchoSense web dashboard."
+          />
         ) : active.length === 0 ? (
           <ScreenState
             icon="school-outline"
@@ -130,6 +145,7 @@ const useStyles = makeStyles((palette) => ({
     backgroundColor: palette.surface,
   },
   rowText: { flex: 1, gap: 2 },
+  filterRow: { flexDirection: 'row', paddingBottom: SPACE.sm },
   name: { ...TYPE.bodyLarge, fontFamily: FONTS.semibold, color: palette.text },
   muted: { ...TYPE.small, fontFamily: FONTS.regular, color: palette.textMuted },
 }));
