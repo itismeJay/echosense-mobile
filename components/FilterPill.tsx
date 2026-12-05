@@ -1,52 +1,77 @@
+import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity } from 'react-native';
-import { COLORS, RADII, SPACING, TYPOGRAPHY } from '../lib/constants';
+import { Pressable, Text } from 'react-native';
+import { FONTS, RADIUS, SPACE, TYPE } from '../lib/theme';
+import { makeStyles, useTheme } from '../lib/useTheme';
 
 interface Props {
   label: string;
   selected: boolean;
   onPress: () => void;
+  /** Shows a down chevron: the pill opens a list or a date picker. */
+  opensChoice?: boolean;
+  accessibilityLabel?: string;
 }
 
-export default function FilterPill({ label, selected, onPress }: Props) {
+export default function FilterPill({
+  label,
+  selected,
+  onPress,
+  opensChoice = false,
+  accessibilityLabel,
+}: Props) {
+  const palette = useTheme();
+  const styles = useStyles();
   return (
-    <TouchableOpacity
+    <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${label} filter`}
+      accessibilityLabel={accessibilityLabel ?? `${label} filter`}
       accessibilityState={{ selected }}
-      style={[styles.pill, selected && styles.selectedPill]}
+      style={[styles.pill, opensChoice && styles.choicePill, selected && styles.selectedPill]}
       onPress={onPress}
-      activeOpacity={0.75}
     >
-      <Text style={[styles.label, selected && styles.selectedLabel]}>
+      <Text style={[styles.label, selected && styles.selectedLabel]} numberOfLines={1}>
         {label}
       </Text>
-    </TouchableOpacity>
+      {opensChoice ? (
+        <Ionicons
+          name="chevron-down"
+          size={14}
+          color={selected ? palette.text : palette.textMuted}
+          importantForAccessibility="no-hide-descendants"
+        />
+      ) : null}
+    </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((palette) => ({
   pill: {
-    minHeight: 44,
+    minHeight: 40,
     justifyContent: 'center',
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.sm,
-    borderRadius: RADII.pill,
+    paddingHorizontal: SPACE.md,
+    borderRadius: RADIUS.control,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.surface,
+    borderColor: palette.line,
+    backgroundColor: palette.surface,
+  },
+  choicePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACE.xs,
+    maxWidth: 240,
   },
   selectedPill: {
-    borderColor: COLORS.primary,
-    backgroundColor: COLORS.informationBackground,
+    borderColor: palette.text,
+    backgroundColor: palette.surfaceMuted,
   },
   label: {
-    color: COLORS.textSecondary,
-    fontSize: TYPOGRAPHY.secondary,
-    fontWeight: '600',
+    color: palette.textMuted,
+    fontFamily: FONTS.medium,
+    ...TYPE.small,
   },
   selectedLabel: {
-    color: COLORS.primaryPressed,
-    fontWeight: '700',
+    color: palette.text,
+    fontFamily: FONTS.semibold,
   },
-});
+}));

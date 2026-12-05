@@ -24,11 +24,25 @@ export interface Alert {
   severity_evidence?: SeverityEvidence | null;
   severity_evidence_state: SeverityEvidenceState;
   review_notice?: string | null;
+  // Read-only evidence passed through from the backend when present.
+  severity_reasons?: string[] | null;
+  tone_evidence?: Record<string, unknown> | null;
+  laughter_context?: Record<string, unknown> | null;
   confidence: number;
   duration: number;
   location: string;
   status: string;
   created_at: string;
+  school_name?: string | null;
+  classroom_name?: string | null;
+  classroom_id?: string | null;
+  /** Possible but uncertain detection: never pushed, never a Take action banner. */
+  needs_review?: boolean;
+  /** The edge flagged it for prompt action (threat, self-harm, repeated HIGH). */
+  action_needed?: boolean;
+  action_needed_reason?: string | null;
+  acknowledged_by?: Acknowledger | null;
+  acknowledged_at?: string | null;
 
   // The production response currently uses transcribed_text. transcript is
   // accepted as a compatibility alias without changing stored content.
@@ -54,6 +68,12 @@ export interface Alert {
   soft_hits?: string[] | null;
   duration_gate?: string | null;
   required_duration?: number | null;
+}
+
+export interface Acknowledger {
+  id: string;
+  name: string;
+  role: string;
 }
 
 export interface MatchedTerm {

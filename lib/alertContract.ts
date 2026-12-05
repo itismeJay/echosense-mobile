@@ -1,4 +1,5 @@
 import type {
+  Acknowledger,
   Alert,
   AlertLanguage,
   AlertSeverity,
@@ -68,6 +69,15 @@ function optionalString(
   return typeof fieldValue === 'string' || fieldValue === null
     ? fieldValue
     : undefined;
+}
+
+function optionalRecord(
+  value: Record<string, unknown>,
+  field: string
+): Record<string, unknown> | null | undefined {
+  const fieldValue = value[field];
+  if (fieldValue === null) return null;
+  return isRecord(fieldValue) ? { ...fieldValue } : undefined;
 }
 
 function optionalNumber(
@@ -194,6 +204,14 @@ export function parseSeverityEvidence(value: unknown): {
   return { evidence, state: hasContent ? 'available' : 'empty' };
 }
 
+function parseAcknowledger(value: unknown): Acknowledger | null {
+  if (!isRecord(value)) return null;
+  const id = typeof value.id === 'number' || typeof value.id === 'string' ? String(value.id) : '';
+  const name = typeof value.name === 'string' ? value.name.trim() : '';
+  const role = typeof value.role === 'string' ? value.role : '';
+  return name ? { id, name, role } : null;
+}
+
 function parseAlert(value: unknown, index: number, endpoint: string): Alert {
   const path = `items[${index}]`;
   if (!isRecord(value)) {
@@ -221,8 +239,9 @@ function parseAlert(value: unknown, index: number, endpoint: string): Alert {
       `${path}.duration must be a non-negative number`
     );
   }
+  // location is optional in the backend schema; a classroom name stands in.
   if (
-    typeof value.location !== 'string' ||
+    (typeof value.location !== 'string' && value.location != null) ||
     typeof value.status !== 'string' ||
     typeof value.created_at !== 'string' ||
     Number.isNaN(Date.parse(value.created_at))
@@ -276,10 +295,26 @@ function parseAlert(value: unknown, index: number, endpoint: string): Alert {
     severity_evidence: evidenceResult.evidence,
     severity_evidence_state: evidenceResult.state,
     review_notice: optionalString(value, 'review_notice'),
+    severity_reasons: optionalStringArray(value, 'severity_reasons'),
+    tone_evidence: optionalRecord(value, 'tone_evidence'),
+    laughter_context: optionalRecord(value, 'laughter_context'),
     confidence: value.confidence,
     duration: value.duration,
-    location: value.location,
+    location:
+      typeof value.location === 'string'
+        ? value.location
+        : typeof value.classroom_name === 'string'
+          ? value.classroom_name
+          : '',
     status: value.status,
+    school_name: optionalString(value, 'school_name'),
+    classroom_name: optionalString(value, 'classroom_name'),
+    classroom_id: optionalString(value, 'classroom_id'),
+    needs_review: value.needs_review === true,
+    action_needed: value.action_needed === true,
+    action_needed_reason: optionalString(value, 'action_needed_reason'),
+    acknowledged_by: parseAcknowledger(value.acknowledged_by),
+    acknowledged_at: optionalString(value, 'acknowledged_at'),
     created_at: value.created_at,
     transcript: optionalString(value, 'transcript'),
     transcribed_text: optionalString(value, 'transcribed_text'),
