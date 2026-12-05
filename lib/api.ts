@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { Directory, File, Paths } from 'expo-file-system';
 import {
   clearLocalPushRegistration,
   getToken,
@@ -28,6 +29,18 @@ import {
   type RoomRisk,
   type WordCount,
 } from './dashboard.ts';
+import {
+  parseNotificationSettings,
+  settingsPatch,
+  type NotificationSettings,
+  type NotifyLevel,
+} from './notificationSettings.ts';
+import {
+  parseReportSummary,
+  reportQuery,
+  type ReportScope,
+  type ReportSummary,
+} from './reports.ts';
 import {
   parseClassrooms,
   parseRoomDevice,
@@ -154,6 +167,45 @@ export async function fetchLatestAlerts(scope: ScopeParams, limit: number): Prom
     },
   });
   return parseAlertListResponse(data, '/alerts/');
+}
+
+// --- My notifications and reports --------------------------------------------------
+
+export async function fetchNotificationSettings(): Promise<NotificationSettings> {
+  const { data } = await client.get<unknown>('/me/notification-settings');
+  return parseNotificationSettings(data);
+}
+
+export async function updateNotificationSettings(
+  level: NotifyLevel,
+  on: boolean
+): Promise<NotificationSettings> {
+  const { data } = await client.patch<unknown>('/me/notification-settings', settingsPatch(level, on));
+  return parseNotificationSettings(data);
+}
+
+export async function fetchReportSummary(scope: ReportScope): Promise<ReportSummary> {
+  const { data } = await client.get<unknown>('/reports/summary', { params: reportQuery(scope) });
+  return parseReportSummary(data);
+}
+
+/** Download the report PDF into the cache; the backend names the file. */
+export async function downloadReportPdf(scope: ReportScope): Promise<string> {
+  const serverUrl = getServerUrl();
+  if (!isAllowedServerUrl(serverUrl, SERVER_RULES)) {
+    throw new Error('Plain HTTP is only allowed to a local network address');
+  }
+  const token = await getToken();
+  if (!token) throw new Error('Authentication required');
+  const query = new URLSearchParams(reportQuery(scope, 'pdf')).toString();
+  const folder = new Directory(Paths.cache, 'reports');
+  if (!folder.exists) folder.create({ intermediates: true });
+  const file = await File.downloadFileAsync(
+    `${serverUrl.replace(/\/+$/, '')}/reports/export?${query}`,
+    folder,
+    { headers: { Authorization: `Bearer ${token}` }, idempotent: true }
+  );
+  return file.uri;
 }
 
 export async function reviewAlert(

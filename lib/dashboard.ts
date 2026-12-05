@@ -166,8 +166,9 @@ export function riskReason(room: RoomRisk, period: DashboardPeriod = 'week'): st
   return `${points(room.score)} ${span}, below the Watch line of ${Math.round(room.watch_threshold)}.`;
 }
 
-export function trendText(trend: RoomTrend, period: DashboardPeriod = 'week'): string {
-  const last = `last ${periodWord(period)}`;
+/** Compared with the previous period of the same length. */
+export function trendText(trend: RoomTrend, span: DashboardPeriod | 'day' = 'week'): string {
+  const last = span === 'day' ? 'the day before' : `last ${periodWord(span)}`;
   if (trend.direction === 'same' || trend.change === 0) return `Same as ${last}`;
   const word = trend.direction === 'up' ? 'Up' : 'Down';
   const percent =

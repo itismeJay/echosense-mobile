@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import React, { useContext, useEffect, useState } from 'react';
 import { Alert, Platform, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { roleLabel } from '../lib/access';
+import { canViewSystemInfo, roleLabel } from '../lib/access';
 import { getApiHost } from '../lib/apiConfig';
 import { logout } from '../lib/auth';
 import { APP_VERSION } from '../lib/constants';
@@ -16,6 +16,7 @@ import { getServerUrl } from '../lib/server';
 import { describeServer } from '../lib/serverConfig';
 import { FONTS, SPACE, TYPE } from '../lib/theme';
 import { makeStyles } from '../lib/useTheme';
+import MyNotifications from '../components/MyNotifications';
 import {
   Button,
   Card,
@@ -92,7 +93,7 @@ export default function ProfileScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <ScreenHeader title="Profile" />
+        <ScreenHeader title="Settings" />
 
         <Card>
           <Text style={styles.email}>
@@ -104,6 +105,8 @@ export default function ProfileScreen() {
           </Text>
         </Card>
 
+        {user && !user.must_change_password ? <MyNotifications key={user.id} /> : null}
+
         <View style={styles.section}>
           <SectionTitle>Account</SectionTitle>
           <Card>
@@ -112,6 +115,13 @@ export default function ProfileScreen() {
               icon="key-outline"
               onPress={() => router.push('/change-password')}
             />
+            {canViewSystemInfo(user) ? (
+              <Button
+                label="System info"
+                icon="server-outline"
+                onPress={() => router.push('/settings')}
+              />
+            ) : null}
             <Button
               label="Sign out"
               icon="log-out-outline"
@@ -135,7 +145,7 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.section}>
-          <SectionTitle>Notifications</SectionTitle>
+          <SectionTitle>This phone</SectionTitle>
           <Card>
             <InfoRow label="Notification permission" value={permissionLabel} />
             <Divider />

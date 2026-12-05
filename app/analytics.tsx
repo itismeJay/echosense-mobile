@@ -109,6 +109,13 @@ export default function ReportsScreen() {
           />
         }
       >
+        <Button
+          label="Reports"
+          icon="chevron-back"
+          variant="quiet"
+          style={{ alignSelf: 'flex-start', marginLeft: -8 }}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/reports'))}
+        />
         <ScreenHeader
           title="Reports"
           subtitle={

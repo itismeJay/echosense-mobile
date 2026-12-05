@@ -127,19 +127,17 @@ export const AuthContext = createContext<AuthContextValue>({
 const TAB_ICONS: Record<AppTab, [keyof typeof Ionicons.glyphMap, keyof typeof Ionicons.glyphMap]> = {
   home: ['home', 'home-outline'],
   alerts: ['notifications', 'notifications-outline'],
-  analytics: ['bar-chart', 'bar-chart-outline'],
+  reports: ['bar-chart', 'bar-chart-outline'],
   classrooms: ['school', 'school-outline'],
-  settings: ['server', 'server-outline'],
-  profile: ['person-circle', 'person-circle-outline'],
+  profile: ['settings', 'settings-outline'],
 };
 
 const TAB_TITLES: Record<AppTab, string> = {
   home: 'Home',
   alerts: 'Alerts',
-  analytics: 'Reports',
+  reports: 'Reports',
   classrooms: 'Classrooms',
-  settings: 'System info',
-  profile: 'Profile',
+  profile: 'Settings',
 };
 
 async function configureNotificationHandler() {
@@ -495,10 +493,11 @@ export default function RootLayout() {
         >
           <Tabs.Screen name="home" options={tabOptions('home')} />
           <Tabs.Screen name="alerts" options={tabOptions('alerts')} />
-          <Tabs.Screen name="analytics" options={tabOptions('analytics')} />
+          <Tabs.Screen name="reports" options={tabOptions('reports')} />
           <Tabs.Screen name="classrooms" options={tabOptions('classrooms')} />
-          <Tabs.Screen name="settings" options={tabOptions('settings')} />
           <Tabs.Screen name="profile" options={tabOptions('profile')} />
+          <Tabs.Screen name="analytics" options={{ href: null }} />
+          <Tabs.Screen name="settings" options={{ href: null }} />
           <Tabs.Screen name="index" options={{ href: null }} />
           <Tabs.Screen name="history" options={{ href: null }} />
           <Tabs.Screen name="logs" options={{ href: null }} />

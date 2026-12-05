@@ -72,6 +72,13 @@ export default function SystemInformationScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
+        <Button
+          label="Settings"
+          icon="chevron-back"
+          variant="quiet"
+          style={{ alignSelf: 'flex-start', marginLeft: -8 }}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/profile'))}
+        />
         <ScreenHeader
           title="System info"
           subtitle={`Connection and app details. Signed in as ${roleLabel(user).toLowerCase()}.`}

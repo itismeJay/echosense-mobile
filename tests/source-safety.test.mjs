@@ -25,10 +25,10 @@ async function read(relativePath) {
 test('tabs come from the role table and hidden routes stay out of the tab bar', async () => {
   const layout = await read('app/_layout.tsx');
   assert.match(layout, /const tabs = visibleTabs\(user\)/);
-  for (const tab of ['alerts', 'analytics', 'settings', 'profile']) {
+  for (const tab of ['home', 'alerts', 'reports', 'classrooms', 'profile']) {
     assert.match(layout, new RegExp(`name="${tab}" options=\\{tabOptions\\('${tab}'\\)\\}`));
   }
-  for (const route of ['index', 'history', 'logs', 'login', 'change-password']) {
+  for (const route of ['index', 'history', 'logs', 'login', 'change-password', 'analytics', 'settings']) {
     assert.match(layout, new RegExp(`name="${route}" options=\\{\\{ href: null \\}\\}`));
   }
 });
@@ -377,10 +377,11 @@ test('the alert list is cleared when the signed-in account changes', async () =>
   );
 });
 
-test('the admin tab is labeled System info, never Settings', async () => {
+test('System info opens from Settings, for admins only', async () => {
   const layout = await read('app/_layout.tsx');
-  assert.match(layout, /settings: 'System info',/);
-  assert.doesNotMatch(layout, /settings: 'Settings'/);
+  assert.match(layout, /profile: 'Settings',/);
+  const profile = await read('app/profile.tsx');
+  assert.match(profile, /canViewSystemInfo\(user\) \? \(\s+<Button\s+label="System info"/);
   const screen = await read('app/settings.tsx');
   assert.match(screen, /title="System info"/);
 });

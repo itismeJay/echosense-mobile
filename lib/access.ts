@@ -1,4 +1,4 @@
-export type AppTab = 'home' | 'alerts' | 'analytics' | 'classrooms' | 'settings' | 'profile';
+export type AppTab = 'home' | 'alerts' | 'reports' | 'classrooms' | 'profile';
 
 export interface AccessUser {
   role: string;
@@ -9,7 +9,7 @@ export function isAdmin(user: AccessUser | null | undefined): boolean {
   return Boolean(user && (user.is_super_admin || user.role === 'admin'));
 }
 
-/** Reports read /logs/stats; counselors and admins only. */
+/** The older charts read /logs/stats; counselors and admins only. Reports are for everyone. */
 export function canViewReports(user: AccessUser | null | undefined): boolean {
   return Boolean(user && (isAdmin(user) || user.role === 'counselor'));
 }
@@ -34,12 +34,13 @@ export function showsSchoolOnAlerts(user: AccessUser | null | undefined): boolea
   return Boolean(user?.is_super_admin);
 }
 
-/** Tabs in display order. Staff: Home, Alerts and Profile. */
+/**
+ * Tabs in display order. Everyone: Home, Alerts, Reports and Settings (the profile
+ * screen); admins also Classrooms. System info opens from Settings.
+ */
 export function visibleTabs(user: AccessUser | null | undefined): AppTab[] {
-  const tabs: AppTab[] = ['home', 'alerts'];
-  if (canViewReports(user)) tabs.push('analytics');
+  const tabs: AppTab[] = ['home', 'alerts', 'reports'];
   if (canManageClassrooms(user)) tabs.push('classrooms');
-  if (canViewSystemInfo(user)) tabs.push('settings');
   tabs.push('profile');
   return tabs;
 }
