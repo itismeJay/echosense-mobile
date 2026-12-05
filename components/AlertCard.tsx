@@ -8,11 +8,13 @@ import {
   normalizeSeverity,
 } from '../lib/presentation';
 import { normalizeReviewStatus, reviewStatusLabel } from '../lib/review';
+import { acknowledgedText, showsTakeAction } from '../lib/takeAction';
 import { FONTS, RADIUS, SPACE, TYPE, severityColors } from '../lib/theme';
 import type { Alert } from '../lib/types';
 import { makeStyles, useTheme } from '../lib/useTheme';
 import HighlightedText from './HighlightedText';
 import SeverityBadge from './SeverityBadge';
+import TakeActionBanner from './TakeActionBanner';
 
 interface Props {
   alert: Alert;
@@ -32,13 +34,17 @@ export default function AlertCard({ alert, onPress, showSchool = false }: Props)
   const school = alert.school_name?.trim() || 'School unavailable';
   const status = normalizeReviewStatus(alert.status);
   const preview = getListPreview(alert);
+  const takeAction = showsTakeAction(alert);
+  const acknowledged = acknowledgedText(alert);
   const accessibilityLabel = [
     `${getPriorityLabel(alert.severity)} severity`,
     classroom,
     showSchool ? school : null,
     formatDateTime(alert.created_at),
     preview ? (preview.kind === 'transcript' ? `Said: ${preview.text}` : `Matched: ${preview.text}`) : null,
+    takeAction ? 'Take action' : null,
     reviewStatusLabel(alert.status),
+    acknowledged,
     'View details',
   ]
     .filter(Boolean)
@@ -58,6 +64,7 @@ export default function AlertCard({ alert, onPress, showSchool = false }: Props)
     >
       <View style={[styles.stripe, { backgroundColor: stripe }]} />
       <View style={styles.body}>
+        {takeAction ? <TakeActionBanner alert={alert} compact /> : null}
         <View style={styles.topRow}>
           <SeverityBadge severity={alert.severity} size="sm" />
           <Text
@@ -93,6 +100,7 @@ export default function AlertCard({ alert, onPress, showSchool = false }: Props)
             numberOfLines={3}
           />
         ) : null}
+        {acknowledged ? <Text style={styles.meta}>{acknowledged}</Text> : null}
         <View style={styles.footer}>
           <Text style={styles.meta}>{formatDateTime(alert.created_at)}</Text>
           <Ionicons

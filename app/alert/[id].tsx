@@ -47,6 +47,8 @@ import LoadingScreen from '../../components/LoadingScreen';
 import ScreenState from '../../components/ScreenState';
 import HighlightedText from '../../components/HighlightedText';
 import SeverityBadge from '../../components/SeverityBadge';
+import TakeActionBanner from '../../components/TakeActionBanner';
+import { acknowledgedText, showsTakeAction } from '../../lib/takeAction';
 import { Button, Card, Divider, Notice, SectionTitle } from '../../components/ui';
 import { AuthContext } from '../_layout';
 
@@ -113,14 +115,15 @@ export default function AlertDetailScreen() {
     load();
   }, [load]);
 
-  async function changeStatus(status: ReviewStatus) {
+  async function changeStatus(status: ReviewStatus, confirmation = reviewConfirmation(status)) {
     if (!alert || pendingStatus) return;
     setPendingStatus(status);
     setReviewMessage(null);
     try {
       const updated = await reviewAlert(alert.id, status);
       setAlert(updated);
-      setReviewMessage({ tone: 'neutral', text: reviewConfirmation(status) });
+      // The response is the saved alert: banner and acknowledgement follow it.
+      setReviewMessage({ tone: 'neutral', text: confirmation });
     } catch (caught: unknown) {
       const httpStatus = getHttpStatus(caught);
       setReviewMessage({
@@ -236,6 +239,14 @@ export default function AlertDetailScreen() {
             </View>
           ) : null}
 
+          {showsTakeAction(alert) ? (
+            <TakeActionBanner
+              alert={alert}
+              pending={pendingStatus === 'reviewed'}
+              onMarkHandled={() => changeStatus('reviewed', 'Marked as handled.')}
+            />
+          ) : null}
+
           <View style={styles.section}>
             <SectionTitle>What was said</SectionTitle>
             <Card>
@@ -269,6 +280,9 @@ export default function AlertDetailScreen() {
               <SeverityBadge severity={alert.severity} />
               <Text style={styles.reviewState}>{reviewStatusLabel(alert.status)}</Text>
             </View>
+            {acknowledgedText(alert) ? (
+              <Text style={styles.small}>{acknowledgedText(alert)}</Text>
+            ) : null}
             <Text style={styles.lead}>
               {plainReason ?? getAlertExplanation(alert.severity)}
             </Text>
