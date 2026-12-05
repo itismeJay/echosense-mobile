@@ -16,11 +16,11 @@ const admin = { role: 'admin', is_super_admin: false };
 const superAdmin = { role: 'admin', is_super_admin: true };
 
 test('tabs per role', () => {
-  assert.deepEqual(visibleTabs(staff), ['alerts', 'profile']);
-  assert.deepEqual(visibleTabs(counselor), ['alerts', 'analytics', 'profile']);
-  assert.deepEqual(visibleTabs(admin), ['alerts', 'analytics', 'classrooms', 'settings', 'profile']);
-  assert.deepEqual(visibleTabs(superAdmin), ['alerts', 'analytics', 'classrooms', 'settings', 'profile']);
-  assert.deepEqual(visibleTabs(null), ['alerts', 'profile']);
+  assert.deepEqual(visibleTabs(staff), ['home', 'alerts', 'profile']);
+  assert.deepEqual(visibleTabs(counselor), ['home', 'alerts', 'analytics', 'profile']);
+  assert.deepEqual(visibleTabs(admin), ['home', 'alerts', 'analytics', 'classrooms', 'settings', 'profile']);
+  assert.deepEqual(visibleTabs(superAdmin), ['home', 'alerts', 'analytics', 'classrooms', 'settings', 'profile']);
+  assert.deepEqual(visibleTabs(null), ['home', 'alerts', 'profile']);
 });
 
 test('staff never get reports, system info or technical details', () => {

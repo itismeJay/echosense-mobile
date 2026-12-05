@@ -49,7 +49,7 @@ export default function ChangePasswordScreen() {
     await storeUser(result.user).catch(() => {});
     // Clearing the flag unblocks the tabs and starts push registration.
     onUserUpdated(result.user);
-    router.replace('/alerts');
+    router.replace('/home');
   }
 
   async function handleSignOut() {

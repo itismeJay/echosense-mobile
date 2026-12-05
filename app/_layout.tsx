@@ -125,6 +125,7 @@ export const AuthContext = createContext<AuthContextValue>({
 });
 
 const TAB_ICONS: Record<AppTab, [keyof typeof Ionicons.glyphMap, keyof typeof Ionicons.glyphMap]> = {
+  home: ['home', 'home-outline'],
   alerts: ['notifications', 'notifications-outline'],
   analytics: ['bar-chart', 'bar-chart-outline'],
   classrooms: ['school', 'school-outline'],
@@ -133,6 +134,7 @@ const TAB_ICONS: Record<AppTab, [keyof typeof Ionicons.glyphMap, keyof typeof Io
 };
 
 const TAB_TITLES: Record<AppTab, string> = {
+  home: 'Home',
   alerts: 'Alerts',
   analytics: 'Reports',
   classrooms: 'Classrooms',
@@ -337,7 +339,7 @@ export default function RootLayout() {
       pathname === '/login' &&
       !pendingIntent
     ) {
-      router.replace('/alerts');
+      router.replace('/home');
     }
   }, [
     authChecked,
@@ -473,7 +475,7 @@ export default function RootLayout() {
       <ThemeProvider value={navigationTheme}>
         <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
         <Tabs
-          initialRouteName={isAuthenticated ? 'alerts' : 'login'}
+          initialRouteName={isAuthenticated ? 'home' : 'login'}
           screenOptions={{
             headerShown: false,
             tabBarHideOnKeyboard: true,
@@ -491,6 +493,7 @@ export default function RootLayout() {
             },
           }}
         >
+          <Tabs.Screen name="home" options={tabOptions('home')} />
           <Tabs.Screen name="alerts" options={tabOptions('alerts')} />
           <Tabs.Screen name="analytics" options={tabOptions('analytics')} />
           <Tabs.Screen name="classrooms" options={tabOptions('classrooms')} />
@@ -503,6 +506,7 @@ export default function RootLayout() {
           <Tabs.Screen name="change-password" options={{ href: null }} />
           <Tabs.Screen name="alert/[id]" options={{ href: null }} />
           <Tabs.Screen name="classroom/[id]" options={{ href: null }} />
+          <Tabs.Screen name="room/[id]" options={{ href: null }} />
           <Tabs.Screen name="notifications/test" options={{ href: null }} />
         </Tabs>
       </ThemeProvider>

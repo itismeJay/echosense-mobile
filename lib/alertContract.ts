@@ -1,4 +1,5 @@
 import type {
+  Acknowledger,
   Alert,
   AlertLanguage,
   AlertSeverity,
@@ -203,6 +204,14 @@ export function parseSeverityEvidence(value: unknown): {
   return { evidence, state: hasContent ? 'available' : 'empty' };
 }
 
+function parseAcknowledger(value: unknown): Acknowledger | null {
+  if (!isRecord(value)) return null;
+  const id = typeof value.id === 'number' || typeof value.id === 'string' ? String(value.id) : '';
+  const name = typeof value.name === 'string' ? value.name.trim() : '';
+  const role = typeof value.role === 'string' ? value.role : '';
+  return name ? { id, name, role } : null;
+}
+
 function parseAlert(value: unknown, index: number, endpoint: string): Alert {
   const path = `items[${index}]`;
   if (!isRecord(value)) {
@@ -300,6 +309,12 @@ function parseAlert(value: unknown, index: number, endpoint: string): Alert {
     status: value.status,
     school_name: optionalString(value, 'school_name'),
     classroom_name: optionalString(value, 'classroom_name'),
+    classroom_id: optionalString(value, 'classroom_id'),
+    needs_review: value.needs_review === true,
+    action_needed: value.action_needed === true,
+    action_needed_reason: optionalString(value, 'action_needed_reason'),
+    acknowledged_by: parseAcknowledger(value.acknowledged_by),
+    acknowledged_at: optionalString(value, 'acknowledged_at'),
     created_at: value.created_at,
     transcript: optionalString(value, 'transcript'),
     transcribed_text: optionalString(value, 'transcribed_text'),

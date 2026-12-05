@@ -1,4 +1,4 @@
-export type AppTab = 'alerts' | 'analytics' | 'classrooms' | 'settings' | 'profile';
+export type AppTab = 'home' | 'alerts' | 'analytics' | 'classrooms' | 'settings' | 'profile';
 
 export interface AccessUser {
   role: string;
@@ -34,9 +34,9 @@ export function showsSchoolOnAlerts(user: AccessUser | null | undefined): boolea
   return Boolean(user?.is_super_admin);
 }
 
-/** Tabs in display order. Staff: Alerts and Profile. */
+/** Tabs in display order. Staff: Home, Alerts and Profile. */
 export function visibleTabs(user: AccessUser | null | undefined): AppTab[] {
-  const tabs: AppTab[] = ['alerts'];
+  const tabs: AppTab[] = ['home', 'alerts'];
   if (canViewReports(user)) tabs.push('analytics');
   if (canManageClassrooms(user)) tabs.push('classrooms');
   if (canViewSystemInfo(user)) tabs.push('settings');

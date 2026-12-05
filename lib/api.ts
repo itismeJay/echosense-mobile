@@ -23,6 +23,12 @@ import {
   parseAlertResponse,
 } from './alertContract';
 import {
+  parseRoomRisk,
+  parseTopWords,
+  type RoomRisk,
+  type WordCount,
+} from './dashboard.ts';
+import {
   parseClassrooms,
   parseRoomDevice,
   type ClaimCodes,
@@ -89,6 +95,63 @@ export async function fetchAlerts(
 ): Promise<Alert[]> {
   const { data } = await client.get<unknown>('/alerts/', {
     params: alertQueryParams(tab, filters, allowSchool),
+  });
+  return parseAlertListResponse(data, '/alerts/');
+}
+
+// --- Home dashboards ---------------------------------------------------------------
+
+/** room-risk, top-words and alert lists take these; super admins may add a school. */
+export interface ScopeParams {
+  classroomId?: string | null;
+  schoolId?: string | null;
+  from?: string;
+  to?: string;
+}
+
+function scopeQuery({ classroomId, schoolId, from, to }: ScopeParams): Record<string, string> {
+  const params: Record<string, string> = {};
+  if (classroomId) params.classroom_id = classroomId;
+  if (schoolId) params.school_id = schoolId;
+  if (from) params.from = from;
+  if (to) params.to = to;
+  return params;
+}
+
+export async function fetchRoomRisk(scope: ScopeParams): Promise<RoomRisk[]> {
+  const { data } = await client.get<unknown>('/alerts/analytics/room-risk', {
+    params: scopeQuery(scope),
+  });
+  return parseRoomRisk(data);
+}
+
+export async function fetchTopWords(scope: ScopeParams, limit: number): Promise<WordCount[]> {
+  const { data } = await client.get<unknown>('/alerts/analytics/top-words', {
+    params: scopeQuery(scope),
+  });
+  return parseTopWords(data, limit);
+}
+
+/** Open alerts the edge flagged for prompt action (not the uncertain ones). */
+export async function fetchNeedsAction(scope: ScopeParams): Promise<Alert[]> {
+  const { data } = await client.get<unknown>('/alerts/', {
+    params: {
+      ...scopeQuery({ classroomId: scope.classroomId, schoolId: scope.schoolId }),
+      action_needed: true,
+      needs_review: false,
+      status: 'active',
+      limit: 50,
+    },
+  });
+  return parseAlertListResponse(data, '/alerts/');
+}
+
+export async function fetchLatestAlerts(scope: ScopeParams, limit: number): Promise<Alert[]> {
+  const { data } = await client.get<unknown>('/alerts/', {
+    params: {
+      ...scopeQuery({ classroomId: scope.classroomId, schoolId: scope.schoolId }),
+      limit,
+    },
   });
   return parseAlertListResponse(data, '/alerts/');
 }

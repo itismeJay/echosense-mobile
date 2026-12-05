@@ -48,7 +48,7 @@ test('the tab bar is hidden and other screens blocked until the password is chan
   assert.match(layout, /isAuthenticated: isAuthenticated && !mustChangePassword/);
 });
 
-test('staff screens never call report analytics or the dictionary', async () => {
+test('screens call only the analytics teachers may use, never the dictionary', async () => {
   const files = [
     ...(await sourceFiles('app')),
     ...(await sourceFiles('components')),
@@ -56,7 +56,8 @@ test('staff screens never call report analytics or the dictionary', async () => 
   ];
   for (const file of files) {
     const source = await read(file);
-    assert.doesNotMatch(source, /\/alerts\/analytics/, file);
+    // room-risk and top-words are scoped by the backend to a teacher's own rooms.
+    assert.doesNotMatch(source, /\/alerts\/analytics\/(?!room-risk'|top-words')/, file);
     assert.doesNotMatch(source, /\/dictionary/, file);
   }
   // The only report call is gated before it is made.
@@ -72,7 +73,7 @@ test('change password screen calls the backend, refreshes /auth/me and opens ale
   assert.match(api, /current_password: currentPassword/);
   assert.match(screen, /completePasswordChange\(/);
   assert.match(screen, /\{ changePassword, fetchMe, getStatus: getHttpStatus \}/);
-  assert.match(screen, /onUserUpdated\(result\.user\);\s+router\.replace\('\/alerts'\)/);
+  assert.match(screen, /onUserUpdated\(result\.user\);\s+router\.replace\('\/home'\)/);
   assert.match(screen, /secure/);
 });
 

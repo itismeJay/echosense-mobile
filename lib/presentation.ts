@@ -1,3 +1,4 @@
+import { TIME_ZONE } from './dashboard.ts';
 import type { Alert, AlertSeverity } from './types';
 
 export function normalizeSeverity(
@@ -124,6 +125,7 @@ export function formatTime(iso: string): string {
     hour: 'numeric',
     minute: '2-digit',
     hour12: true,
+    timeZone: TIME_ZONE,
   });
 }
 
@@ -134,6 +136,7 @@ export function formatDate(iso: string): string {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
+    timeZone: TIME_ZONE,
   });
 }
 
@@ -150,5 +153,6 @@ export function formatLastUpdated(date: Date | null): string {
     hour: 'numeric',
     minute: '2-digit',
     hour12: true,
+    timeZone: TIME_ZONE,
   })}`;
 }

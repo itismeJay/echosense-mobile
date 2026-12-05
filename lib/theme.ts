@@ -19,6 +19,9 @@ export interface Palette {
   focus: string;
   danger: string;
   dangerBackground: string;
+  /** Solid red for the Take action banner; onDanger text on it. */
+  dangerSolid: string;
+  onDanger: string;
   high: string;
   highBackground: string;
   medium: string;
@@ -42,6 +45,8 @@ export const LIGHT: Palette = {
   focus: '#1A7F52',
   danger: '#B42318',
   dangerBackground: '#FEF3F2',
+  dangerSolid: '#B42318',
+  onDanger: '#FFFFFF',
   high: '#B42318',
   highBackground: '#FEF3F2',
   medium: '#8F4A00',
@@ -67,6 +72,8 @@ export const DARK: Palette = {
   focus: '#3ECF8E',
   danger: '#FF8B80',
   dangerBackground: '#2A1210',
+  dangerSolid: '#C4320A',
+  onDanger: '#FFFFFF',
   high: '#FF8B80',
   highBackground: '#2A1210',
   medium: '#F5B547',
