@@ -12,12 +12,12 @@ import {
 const actions = (status) =>
   getReviewActions(status).map(({ status: next, label, primary }) => [next, label, primary]);
 
-test('an alert that needs review offers Mark reviewed (primary) and Mark resolved', () => {
+test('an alert that needs review offers Mark handled (primary) and Mark resolved', () => {
   for (const status of ['active', 'unknown', 'new_alert', '', null, undefined]) {
     assert.deepEqual(
       actions(status),
       [
-        ['reviewed', 'Mark reviewed', true],
+        ['reviewed', 'Mark handled', true],
         ['resolved', 'Mark resolved', false],
       ],
       String(status)
@@ -40,10 +40,10 @@ test('a resolved alert can only be moved back', () => {
 
 test('statuses read as plain labels', () => {
   assert.equal(reviewStatusLabel('active'), 'Needs review');
-  assert.equal(reviewStatusLabel('reviewed'), 'Reviewed');
+  assert.equal(reviewStatusLabel('reviewed'), 'Handled');
   assert.equal(reviewStatusLabel('resolved'), 'Resolved');
   assert.equal(normalizeReviewStatus(' REVIEWED '), 'reviewed');
-  assert.equal(reviewConfirmation('reviewed'), 'Marked as reviewed.');
+  assert.equal(reviewConfirmation('reviewed'), 'Marked as handled.');
   assert.equal(reviewConfirmation('active'), 'Moved back to Needs review.');
 });
 

@@ -4,6 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import {
   LIVE_SERVER_URL,
+  initialServerUrl,
   describeServer,
   isAllowedServerUrl,
   isHealthyResponse,
@@ -292,4 +293,14 @@ test('the loopback rule is limited to development builds on the iOS Simulator', 
     server,
     /allowLoopback:\s+APP_ENVIRONMENT === 'development' &&\s+Platform\.OS === 'ios' &&\s+!Device\.isDevice/
   );
+});
+
+test('development runs with a local address start on it; other builds keep Live', () => {
+  const local = 'http://192.168.1.92:8000';
+  assert.equal(initialServerUrl('development', LIVE_SERVER_URL, local), local);
+  assert.equal(initialServerUrl('development', LIVE_SERVER_URL, ''), LIVE_SERVER_URL);
+  assert.equal(initialServerUrl('development', LIVE_SERVER_URL, 'http://8.8.8.8'), LIVE_SERVER_URL);
+  assert.equal(initialServerUrl('preview', LIVE_SERVER_URL, local), LIVE_SERVER_URL);
+  assert.equal(initialServerUrl('demo', LIVE_SERVER_URL, local), LIVE_SERVER_URL);
+  assert.equal(initialServerUrl('production', LIVE_SERVER_URL, local), LIVE_SERVER_URL);
 });

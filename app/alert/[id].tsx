@@ -36,6 +36,7 @@ import {
 } from '../../lib/presentation';
 import {
   getReviewActions,
+  normalizeReviewStatus,
   reviewConfirmation,
   reviewStatusLabel,
   type ReviewStatus,
@@ -335,7 +336,9 @@ export default function AlertDetailScreen() {
             ) : null}
           </View>
 
-          <Text style={styles.small}>{AUTOMATED_REVIEW_LINE}</Text>
+          {normalizeReviewStatus(alert.status) === 'active' ? (
+            <Text style={styles.small}>{AUTOMATED_REVIEW_LINE}</Text>
+          ) : null}
 
           {canViewTechnicalDetails(user) ? (
             <TechnicalDetails
@@ -443,35 +446,35 @@ function TechnicalDetails({
   const score = (value: unknown) =>
     typeof value === 'number' ? formatConfidence(value) : 'Not available';
   const technicalRows = [
-    ['Monitored words matched', getMatchedTermLabels(alert).join(', ') || 'None'],
+    ['Words matched', getMatchedTermLabels(alert).join(', ') || 'None'],
     [
       'Categories',
       alert.categories?.length ? alert.categories.map(humanizeStatus).join(', ') : 'None',
     ],
     [
-      'Language confidence',
+      'How sure of the language',
       typeof alert.language_confidence === 'number'
         ? formatConfidence(alert.language_confidence)
         : 'Not available',
     ],
     ['Emotion', humanizeStatus(String(tone.emotion ?? alert.emotion ?? alert.tone ?? '')) || 'Not available'],
-    ['Emotion score', score(tone.emotion_score)],
-    ['Angry score', score(tone.angry_score)],
-    ['Shout score', score(tone.shout_score)],
-    ['Laughter score', score(laughter.score)],
-    ['Sound classification', getYamnetExplanation(alert.yamnet_ran)],
-    ['Detection confidence', formatConfidence(alert.confidence)],
-    ['YAMNet class', alert.yamnet_class?.trim() || 'Not available'],
+    ['Emotion strength', score(tone.emotion_score)],
+    ['Anger level', score(tone.angry_score)],
+    ['Shouting level', score(tone.shout_score)],
+    ['Laughter level', score(laughter.score)],
+    ['Sound check', getYamnetExplanation(alert.yamnet_ran)],
+    ['How sure overall', formatConfidence(alert.confidence)],
+    ['Sound type heard', alert.yamnet_class?.trim() || 'Not available'],
     [
-      'YAMNet score',
+      'How sure of the sound type',
       typeof alert.yamnet_score === 'number'
         ? formatConfidence(alert.yamnet_score)
         : 'Not available',
     ],
-    ['RMS', formatMetric(alert.rms)],
-    ['Energy variance', formatMetric(alert.energy_variance)],
-    ['Zero-crossing rate', formatMetric(alert.zero_crossing_rate)],
-    ['Peak-to-average ratio', formatMetric(alert.peak_to_average)],
+    ['Loudness', formatMetric(alert.rms)],
+    ['Loudness changes', formatMetric(alert.energy_variance)],
+    ['Sharpness of sound', formatMetric(alert.zero_crossing_rate)],
+    ['Sudden loud bursts', formatMetric(alert.peak_to_average)],
     [
       'Duration',
       typeof alert.duration === 'number' && alert.duration > 0
@@ -479,7 +482,7 @@ function TechnicalDetails({
         : 'Not available',
     ],
     ['Alert ID', String(alert.id)],
-    ['Event ID', alert.event_id || 'Not recorded'],
+    ['Device event ID', alert.event_id || 'Not recorded'],
     ['Review status', reviewStatusLabel(alert.status)],
   ];
 

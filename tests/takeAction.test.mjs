@@ -21,10 +21,19 @@ test('Take action shows only for open, certain, flagged alerts', () => {
 });
 
 test('reason falls back when the edge sent none', () => {
-  assert.equal(takeActionReason(flagged), 'Threat');
+  assert.equal(takeActionReason(flagged), 'Threat to hurt someone');
   assert.equal(takeActionReason({ action_needed_reason: null }), 'Flagged for prompt action');
   assert.equal(takeActionReason({ action_needed_reason: '   ' }), 'Flagged for prompt action');
   assert.equal(takeActionReason({}), 'Flagged for prompt action');
+});
+
+test('threat and self-harm read differently, in plain words', () => {
+  assert.equal(takeActionReason({ action_needed_reason: 'self-harm' }), 'Words about hurting oneself');
+  assert.equal(takeActionReason({ action_needed_reason: 'self_harm' }), 'Words about hurting oneself');
+  assert.equal(
+    takeActionReason({ action_needed_reason: 'threat, self-harm, repeated HIGH x2 in 10 min' }),
+    'Threat to hurt someone; Words about hurting oneself; 2 serious alerts within 10 minutes'
+  );
 });
 
 test('acknowledged by: name, plain role and Manila time', () => {

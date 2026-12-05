@@ -19,9 +19,26 @@ export function showsTakeAction(alert: TakeActionSubject): boolean {
   );
 }
 
+// The edge sends a comma list, e.g. "threat, self-harm, repeated HIGH x2 in 10 min".
+function plainActionReason(part: string): string {
+  const key = part.trim().toLowerCase();
+  if (/self[\s_-]?harm/.test(key)) return 'Words about hurting oneself';
+  if (/threat/.test(key)) return 'Threat to hurt someone';
+  if (/extortion/.test(key)) return 'Demanding money or things';
+  if (/slur/.test(key)) return 'Slur aimed at someone or repeated';
+  const repeated = /^repeated high x(\d+) in ([\d.]+) min/.exec(key);
+  if (repeated) return `${repeated[1]} serious alerts within ${repeated[2]} minutes`;
+  const text = part.trim();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 export function takeActionReason(alert: Pick<TakeActionSubject, 'action_needed_reason'>): string {
-  const reason = alert.action_needed_reason?.trim();
-  return reason ? reason.charAt(0).toUpperCase() + reason.slice(1) : 'Flagged for prompt action';
+  const parts = (alert.action_needed_reason ?? '')
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (parts.length === 0) return 'Flagged for prompt action';
+  return [...new Set(parts.map(plainActionReason))].join('; ');
 }
 
 /** Backend roles in plain words. */

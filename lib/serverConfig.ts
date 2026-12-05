@@ -110,6 +110,22 @@ export function isAllowedServerUrl(
   }
 }
 
+/**
+ * The server a fresh start uses before any saved choice. Development runs
+ * (Expo) with a local address configured start on it, so testing never hits
+ * the live server by accident. Every other build keeps the build's default.
+ */
+export function initialServerUrl(
+  environment: string,
+  buildDefault: string,
+  localAddress: string,
+  rules: ServerRules = {}
+): string {
+  if (environment !== 'development' || !localAddress.trim()) return buildDefault;
+  const parsed = parseServerAddress(localAddress, rules);
+  return parsed.ok && isAllowedServerUrl(parsed.url, rules) ? parsed.url : buildDefault;
+}
+
 export function isLiveServer(url: string): boolean {
   return url === LIVE_SERVER_URL;
 }

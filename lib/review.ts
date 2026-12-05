@@ -16,7 +16,7 @@ export function normalizeReviewStatus(status: string | null | undefined): Review
 export function reviewStatusLabel(status: string | null | undefined): string {
   switch (normalizeReviewStatus(status)) {
     case 'reviewed':
-      return 'Reviewed';
+      return 'Handled';
     case 'resolved':
       return 'Resolved';
     default:
@@ -38,7 +38,7 @@ export function getReviewActions(status: string | null | undefined): ReviewActio
       ];
     default:
       return [
-        { status: 'reviewed', label: 'Mark reviewed', primary: true },
+        { status: 'reviewed', label: 'Mark handled', primary: true },
         { status: 'resolved', label: 'Mark resolved', primary: false },
       ];
   }
@@ -60,7 +60,7 @@ export function buildReviewRequest(
 export function reviewConfirmation(status: ReviewStatus): string {
   switch (status) {
     case 'reviewed':
-      return 'Marked as reviewed.';
+      return 'Marked as handled.';
     case 'resolved':
       return 'Marked as resolved.';
     default:

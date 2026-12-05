@@ -5,10 +5,12 @@ import { Platform } from 'react-native';
 import {
   API_BASE_URL,
   APP_ENVIRONMENT,
+  LOCAL_SERVER_SUGGESTION,
   SERVER_SWITCHING_ENABLED,
 } from './constants';
 import {
   HEALTH_CHECK_TIMEOUT_MS,
+  initialServerUrl,
   isAllowedServerUrl,
   isHealthyResponse,
   parseServerAddress,
@@ -25,7 +27,12 @@ export const SERVER_RULES: ServerRules = {
 
 const SERVER_URL_KEY = 'echosense_server_url_v1';
 const listeners = new Set<(url: string) => void>();
-let currentServerUrl = API_BASE_URL;
+let currentServerUrl = initialServerUrl(
+  APP_ENVIRONMENT,
+  API_BASE_URL,
+  LOCAL_SERVER_SUGGESTION,
+  SERVER_RULES
+);
 
 /** The server every API call and push registration uses right now. */
 export function getServerUrl(): string {
