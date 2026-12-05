@@ -16,32 +16,18 @@ export function normalizeReviewStatus(status: string | null | undefined): Review
 export function reviewStatusLabel(status: string | null | undefined): string {
   switch (normalizeReviewStatus(status)) {
     case 'reviewed':
-      return 'Handled';
     case 'resolved':
-      return 'Resolved';
+      return 'Handled';
     default:
       return 'Needs review';
   }
 }
 
-/** The same actions, in the same order, as the web alert detail page. */
+/** Same as web: one "Mark handled" (saves resolved) while open, else move back. */
 export function getReviewActions(status: string | null | undefined): ReviewAction[] {
-  switch (normalizeReviewStatus(status)) {
-    case 'reviewed':
-      return [
-        { status: 'resolved', label: 'Mark resolved', primary: true },
-        { status: 'active', label: 'Move back to Needs review', primary: false },
-      ];
-    case 'resolved':
-      return [
-        { status: 'active', label: 'Move back to Needs review', primary: false },
-      ];
-    default:
-      return [
-        { status: 'reviewed', label: 'Mark handled', primary: true },
-        { status: 'resolved', label: 'Mark resolved', primary: false },
-      ];
-  }
+  return normalizeReviewStatus(status) === 'active'
+    ? [{ status: 'resolved', label: 'Mark handled', primary: true }]
+    : [{ status: 'active', label: 'Move back to Needs review', primary: false }];
 }
 
 export function buildReviewRequest(
@@ -60,9 +46,8 @@ export function buildReviewRequest(
 export function reviewConfirmation(status: ReviewStatus): string {
   switch (status) {
     case 'reviewed':
-      return 'Marked as handled.';
     case 'resolved':
-      return 'Marked as resolved.';
+      return 'Marked as handled.';
     default:
       return 'Moved back to Needs review.';
   }

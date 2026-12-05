@@ -243,8 +243,8 @@ export default function AlertDetailScreen() {
           {showsTakeAction(alert) ? (
             <TakeActionBanner
               alert={alert}
-              pending={pendingStatus === 'reviewed'}
-              onMarkHandled={() => changeStatus('reviewed', 'Marked as handled.')}
+              pending={pendingStatus === 'resolved'}
+              onMarkHandled={() => changeStatus('resolved', 'Marked as handled.')}
             />
           ) : null}
 
