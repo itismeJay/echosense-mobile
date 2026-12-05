@@ -7,7 +7,7 @@ import { Modal, Platform, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { dayOf, formatDay, parseDay } from '../lib/alertFilters';
 import { FONTS, RADIUS, SPACE, TYPE } from '../lib/theme';
-import { makeStyles } from '../lib/useTheme';
+import { makeStyles, useColorSchemeSetting } from '../lib/useTheme';
 import FilterPill from './FilterPill';
 import { Button } from './ui';
 
@@ -29,6 +29,7 @@ export default function DateFilterPill({
   onChange: (day: string) => void;
 }) {
   const styles = useStyles();
+  const scheme = useColorSchemeSetting();
   const [iosOpen, setIosOpen] = useState(false);
   const [draft, setDraft] = useState<Date>(new Date());
   const minimumDate = min ? parseDay(min) ?? undefined : undefined;
@@ -81,6 +82,7 @@ export default function DateFilterPill({
                 value={draft}
                 mode="date"
                 display="inline"
+                themeVariant={scheme}
                 minimumDate={minimumDate}
                 maximumDate={maximumDate}
                 onChange={(_event, date) => {

@@ -16,6 +16,7 @@ import { getServerUrl } from '../lib/server';
 import { describeServer } from '../lib/serverConfig';
 import { FONTS, SPACE, TYPE } from '../lib/theme';
 import { makeStyles } from '../lib/useTheme';
+import Appearance from '../components/Appearance';
 import MyNotifications from '../components/MyNotifications';
 import {
   Button,
@@ -106,6 +107,8 @@ export default function ProfileScreen() {
         </Card>
 
         {user && !user.must_change_password ? <MyNotifications key={user.id} /> : null}
+
+        <Appearance />
 
         <View style={styles.section}>
           <SectionTitle>Account</SectionTitle>

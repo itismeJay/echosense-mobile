@@ -41,6 +41,13 @@ import {
 import { visibleTabs, type AppTab } from '../lib/access';
 import { loadSavedServer } from '../lib/server';
 import { FONTS, RADIUS, paletteFor } from '../lib/theme';
+import { resolveScheme, type ThemePreference } from '../lib/themePreference';
+import {
+  ThemeSettingsContext,
+  loadThemePreference,
+  saveThemePreference,
+  type ThemeSettings,
+} from '../lib/useTheme';
 import {
   getPendingNotificationIntent,
   clearPendingNotificationIntent,
@@ -104,6 +111,8 @@ async function restoreStartupState(): Promise<{
 }
 
 const startupStatePromise = restoreStartupState();
+// Read with the session so the saved Light/Dark/System choice applies from the first screen.
+const themePreferencePromise = loadThemePreference();
 
 interface AuthContextValue {
   isAuthenticated: boolean;
@@ -182,8 +191,19 @@ export default function RootLayout() {
     IBMPlexSans_600SemiBold,
     IBMPlexSans_700Bold,
   });
-  const colorScheme = useColorScheme();
+  const [themePreference, setThemePreference] = useState<ThemePreference>('system');
+  const colorScheme = resolveScheme(themePreference, useColorScheme());
   const palette = paletteFor(colorScheme);
+  const themeSettings = useMemo<ThemeSettings>(
+    () => ({
+      preference: themePreference,
+      setPreference: (next) => {
+        setThemePreference(next);
+        void saveThemePreference(next);
+      },
+    }),
+    [themePreference]
+  );
   const insets = useSafeAreaInsets();
   const mustChangePassword = user?.must_change_password === true;
   const navigationState = useRootNavigationState();
@@ -223,7 +243,9 @@ export default function RootLayout() {
         signOutReason: startupReason,
         pendingIntent: storedIntent,
       } = await startupStatePromise;
+      const savedTheme = await themePreferencePromise;
       if (!active) return;
+      setThemePreference(savedTheme);
       setUser(restoredUser);
       setIsAuthenticated(Boolean(restoredUser));
       if (startupReason === 'school_inactive') {
@@ -469,47 +491,49 @@ export default function RootLayout() {
   }
 
   return (
-    <AuthContext.Provider value={contextValue}>
-      <ThemeProvider value={navigationTheme}>
-        <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
-        <Tabs
-          initialRouteName={isAuthenticated ? 'home' : 'login'}
-          screenOptions={{
-            headerShown: false,
-            tabBarHideOnKeyboard: true,
-            sceneStyle: { backgroundColor: palette.background },
-            tabBarStyle: hideTabBar ? { display: 'none' } : tabBarStyle,
-            tabBarActiveTintColor: palette.text,
-            tabBarInactiveTintColor: palette.textMuted,
-            tabBarLabelStyle: {
-              fontFamily: FONTS.medium,
-              fontSize: 12,
-              marginTop: 2,
-            },
-            tabBarItemStyle: {
-              minHeight: 52,
-            },
-          }}
-        >
-          <Tabs.Screen name="home" options={tabOptions('home')} />
-          <Tabs.Screen name="alerts" options={tabOptions('alerts')} />
-          <Tabs.Screen name="reports" options={tabOptions('reports')} />
-          <Tabs.Screen name="classrooms" options={tabOptions('classrooms')} />
-          <Tabs.Screen name="profile" options={tabOptions('profile')} />
-          <Tabs.Screen name="analytics" options={{ href: null }} />
-          <Tabs.Screen name="settings" options={{ href: null }} />
-          <Tabs.Screen name="index" options={{ href: null }} />
-          <Tabs.Screen name="history" options={{ href: null }} />
-          <Tabs.Screen name="logs" options={{ href: null }} />
-          <Tabs.Screen name="login" options={{ href: null }} />
-          <Tabs.Screen name="change-password" options={{ href: null }} />
-          <Tabs.Screen name="alert/[id]" options={{ href: null }} />
-          <Tabs.Screen name="classroom/[id]" options={{ href: null }} />
-          <Tabs.Screen name="room/[id]" options={{ href: null }} />
-          <Tabs.Screen name="notifications/test" options={{ href: null }} />
-        </Tabs>
-      </ThemeProvider>
-    </AuthContext.Provider>
+    <ThemeSettingsContext.Provider value={themeSettings}>
+      <AuthContext.Provider value={contextValue}>
+        <ThemeProvider value={navigationTheme}>
+          <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
+          <Tabs
+            initialRouteName={isAuthenticated ? 'home' : 'login'}
+            screenOptions={{
+              headerShown: false,
+              tabBarHideOnKeyboard: true,
+              sceneStyle: { backgroundColor: palette.background },
+              tabBarStyle: hideTabBar ? { display: 'none' } : tabBarStyle,
+              tabBarActiveTintColor: palette.text,
+              tabBarInactiveTintColor: palette.textMuted,
+              tabBarLabelStyle: {
+                fontFamily: FONTS.medium,
+                fontSize: 12,
+                marginTop: 2,
+              },
+              tabBarItemStyle: {
+                minHeight: 52,
+              },
+            }}
+          >
+            <Tabs.Screen name="home" options={tabOptions('home')} />
+            <Tabs.Screen name="alerts" options={tabOptions('alerts')} />
+            <Tabs.Screen name="reports" options={tabOptions('reports')} />
+            <Tabs.Screen name="classrooms" options={tabOptions('classrooms')} />
+            <Tabs.Screen name="profile" options={tabOptions('profile')} />
+            <Tabs.Screen name="analytics" options={{ href: null }} />
+            <Tabs.Screen name="settings" options={{ href: null }} />
+            <Tabs.Screen name="index" options={{ href: null }} />
+            <Tabs.Screen name="history" options={{ href: null }} />
+            <Tabs.Screen name="logs" options={{ href: null }} />
+            <Tabs.Screen name="login" options={{ href: null }} />
+            <Tabs.Screen name="change-password" options={{ href: null }} />
+            <Tabs.Screen name="alert/[id]" options={{ href: null }} />
+            <Tabs.Screen name="classroom/[id]" options={{ href: null }} />
+            <Tabs.Screen name="room/[id]" options={{ href: null }} />
+            <Tabs.Screen name="notifications/test" options={{ href: null }} />
+          </Tabs>
+        </ThemeProvider>
+      </AuthContext.Provider>
+    </ThemeSettingsContext.Provider>
   );
 }
 
