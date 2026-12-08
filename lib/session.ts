@@ -101,6 +101,9 @@ export function loginErrorMessage(
       return PASSWORD_CHANGE_REQUIRED_MESSAGE;
   }
   if (status === 403 && detail === 'school_inactive') return SCHOOL_INACTIVE_MESSAGE;
+  if (status === 403 && detail === 'password_change_required') {
+    return PASSWORD_CHANGE_REQUIRED_MESSAGE;
+  }
   if (status === 401) return 'The email or password wasn’t recognized.';
   if (status && status >= 400 && status < 500 && isRecord(detail) && typeof detail.message === 'string' && detail.message.trim()) {
     return detail.message.trim().slice(0, 300);

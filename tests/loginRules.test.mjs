@@ -59,3 +59,12 @@ test('must_change_password from login is kept so the layout forces the change sc
 test('Forgot password opens the web reset page', () => {
   assert.equal(forgotPasswordUrl('https://web.example/'), 'https://web.example/forgot-password');
 });
+
+test('403 with the plain string password_change_required is PASSWORD_CHANGE_REQUIRED', () => {
+  assert.equal(classifyAuthFailure(403, 'password_change_required'), 'password-change-required');
+  assert.equal(loginErrorMessage(403, 'password_change_required', SERVER), PASSWORD_CHANGE_REQUIRED_MESSAGE);
+  // The code form keeps working.
+  assert.equal(classifyAuthFailure(403, detail('PASSWORD_CHANGE_REQUIRED')), 'password-change-required');
+  // A different string is not a forced change.
+  assert.equal(classifyAuthFailure(403, 'forbidden'), 'none');
+});
