@@ -17,10 +17,10 @@ The backend runs on Render's free tier. It sleeps after 15 minutes without traff
 
 | Repo | Role |
 | --- | --- |
-| `echosense-edge` | Classroom box (edge device): audio capture, on-device detection, sends alerts |
-| `echosense-backend` | FastAPI REST API: auth, schools, classrooms, devices, alerts, reports, push |
-| `echosense-frontend` | Web landing page and dashboard (Vercel) |
-| `echosense-mobile` | This repo: Expo app for staff on Android/iOS |
+| [`echosense-edge`](https://github.com/itismeJay/echosense-edge) | Classroom box (edge device): audio capture, on-device detection, sends alerts |
+| [`echosense-backend`](https://github.com/itismeJay/echosense-backend) | FastAPI REST API: auth, schools, classrooms, devices, alerts, reports, push |
+| [`echosense-frontend`](https://github.com/itismeJay/echosense-frontend) | Web landing page and dashboard (Vercel) |
+| [`echosense-mobile`](https://github.com/itismeJay/echosense-mobile) | This repo: Expo app for staff on Android/iOS |
 
 ## Features
 
@@ -94,7 +94,7 @@ The backend runs on Render's free tier. It sleeps after 15 minutes without traff
 ## Install and run
 
 ```bash
-git clone <echosense-mobile repo URL>
+git clone https://github.com/itismeJay/echosense-mobile.git
 cd echosense-mobile
 npm install
 cp .env.example .env.local   # then fill in values
