@@ -200,7 +200,7 @@ test('demo EAS profile is an APK that starts on the live server', async () => {
   assert.equal(demo.env.EXPO_PUBLIC_API_BASE_URL, LIVE_SERVER_URL);
 });
 
-test('preview profile is an APK that starts live and suggests the local demo server', async () => {
+test('preview profile is an APK that starts live with no LAN suggestion', async () => {
   const eas = JSON.parse(await readFile(path.join(root, 'eas.json'), 'utf8'));
   assert.deepEqual(eas.build.preview, {
     distribution: 'internal',
@@ -208,13 +208,7 @@ test('preview profile is an APK that starts live and suggests the local demo ser
     env: {
       EXPO_PUBLIC_APP_ENV: 'preview',
       EXPO_PUBLIC_API_BASE_URL: LIVE_SERVER_URL,
-      EXPO_PUBLIC_LOCAL_SERVER_URL: LOCAL,
     },
-  });
-  // The suggestion is a valid LAN address, so Check and save accepts it as is.
-  assert.deepEqual(parseServerAddress(eas.build.preview.env.EXPO_PUBLIC_LOCAL_SERVER_URL), {
-    ok: true,
-    url: LOCAL,
   });
 });
 
