@@ -19,8 +19,7 @@
       },
       "env": {
         "EXPO_PUBLIC_APP_ENV": "preview",
-        "EXPO_PUBLIC_API_BASE_URL": "https://echosense-backend-75h3.onrender.com",
-        "EXPO_PUBLIC_LOCAL_SERVER_URL": "http://192.168.1.81:8000"
+        "EXPO_PUBLIC_API_BASE_URL": "https://echosense-backend-75h3.onrender.com"
       }
     },
     "lan-preview": {
