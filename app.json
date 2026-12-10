@@ -49,8 +49,12 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "4a4a3316-a896-4f42-bc76-ca4b833e5909"
-      }
-    }
+        "projectId": "c4cf4115-6615-4076-8c85-f58fc8d70e60"
+      },
+      "apiBaseUrl": "https://echosense-backend-75h3.onrender.com",
+      "appEnvironment": "production",
+      "router": {}
+    },
+    "owner": "jay321"
   }
 }

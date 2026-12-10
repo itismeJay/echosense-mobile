@@ -38,7 +38,7 @@ import {
 const PROJECT_ID =
   Constants.easConfig?.projectId ??
   (Constants.expoConfig?.extra?.eas?.projectId as string | undefined) ??
-  '4a4a3316-a896-4f42-bc76-ca4b833e5909';
+  'c4cf4115-6615-4076-8c85-f58fc8d70e60';
 
 const receivedNotificationDeduper = new NotificationDeduper();
 const responseNotificationDeduper = new NotificationDeduper();
