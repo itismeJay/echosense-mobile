@@ -337,7 +337,7 @@ test('the axios interceptor and restoreSession use the tested session policy', a
 
 test('login shows the deactivated-school message for 403 school_inactive', async () => {
   const login = await read('app/login.tsx');
-  assert.match(login, /failure === 'school-inactive'\s+\? SCHOOL_INACTIVE_MESSAGE/);
+  assert.match(login, /loginErrorMessage\(\s+getHttpStatus\(caught\),\s+getErrorDetail\(caught\)/);
   assert.match(login, /signOutReason === 'school_inactive'/);
 });
 

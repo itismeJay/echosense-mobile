@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -17,7 +18,11 @@ import {
   logout,
   wakeup,
 } from '../lib/auth';
-import { LOCAL_SERVER_SUGGESTION, SERVER_SWITCHING_ENABLED } from '../lib/constants';
+import {
+  LOCAL_SERVER_SUGGESTION,
+  SERVER_SWITCHING_ENABLED,
+  WEB_APP_URL,
+} from '../lib/constants';
 import {
   SERVER_RULES,
   checkServerHealth,
@@ -30,7 +35,11 @@ import {
   isLiveServer,
   switchServer,
 } from '../lib/serverConfig';
-import { SCHOOL_INACTIVE_MESSAGE, classifyAuthFailure } from '../lib/session';
+import {
+  SCHOOL_INACTIVE_MESSAGE,
+  forgotPasswordUrl,
+  loginErrorMessage,
+} from '../lib/session';
 import { FONTS, RADIUS, SPACE, TYPE } from '../lib/theme';
 import { makeStyles } from '../lib/useTheme';
 import { Button, Notice, TextField } from '../components/ui';
@@ -71,14 +80,12 @@ export default function LoginScreen() {
       setPassword('');
       onSignIn(signedInUser);
     } catch (caught: unknown) {
-      const status = getHttpStatus(caught);
-      const failure = classifyAuthFailure(status, getErrorDetail(caught));
       setError(
-        failure === 'school-inactive'
-          ? SCHOOL_INACTIVE_MESSAGE
-          : status === 401
-            ? 'The email or password wasn’t recognized.'
-            : `We couldn’t connect to ${describeServer(serverUrl)}. Check your connection and try again.`
+        loginErrorMessage(
+          getHttpStatus(caught),
+          getErrorDetail(caught),
+          describeServer(serverUrl)
+        )
       );
     } finally {
       if (slowTimer.current) {
@@ -150,6 +157,15 @@ export default function LoginScreen() {
               returnKeyType="go"
               onSubmitEditing={handleLogin}
             />
+
+            <Pressable
+              accessibilityRole="link"
+              hitSlop={8}
+              style={styles.forgot}
+              onPress={() => void Linking.openURL(forgotPasswordUrl(WEB_APP_URL)).catch(() => {})}
+            >
+              <Text style={styles.forgotText}>Forgot password?</Text>
+            </Pressable>
 
             {error ? <Notice tone="danger">{error}</Notice> : null}
             {slowHint && !error ? (
@@ -358,6 +374,14 @@ const useStyles = makeStyles((palette) => ({
     color: palette.textMuted,
     fontFamily: FONTS.regular,
     ...TYPE.body,
+  },
+  forgot: {
+    alignSelf: 'flex-end' as const,
+  },
+  forgotText: {
+    color: palette.link,
+    fontFamily: FONTS.medium,
+    ...TYPE.small,
   },
   hint: {
     color: palette.textMuted,

@@ -63,12 +63,57 @@ export function classifyAuthFailure(
   status: number | null | undefined,
   detail: unknown
 ): AuthFailure {
+  if (errorCode(detail) === 'PASSWORD_CHANGE_REQUIRED') {
+    return 'password-change-required';
+  }
   if (status === 401) return 'session-invalid';
   if (status === 403 && detail === 'school_inactive') return 'school-inactive';
   if (status === 403 && detail === 'password_change_required') {
     return 'password-change-required';
   }
   return 'none';
+}
+
+/** The code of a structured error: {"detail": {"code", "message"}}. */
+export function errorCode(detail: unknown): string | null {
+  return isRecord(detail) && typeof detail.code === 'string' ? detail.code : null;
+}
+
+export const EMAIL_NOT_VERIFIED_MESSAGE =
+  'Please activate your account using the link in your email first.';
+export const TEMP_PASSWORD_EXPIRED_MESSAGE =
+  'Your temporary password expired. Ask your admin to resend your welcome email.';
+export const PASSWORD_CHANGE_REQUIRED_MESSAGE =
+  'You need to change your password before continuing.';
+
+/** Plain words for a failed sign-in. `server` names where it was sent. */
+export function loginErrorMessage(
+  status: number | null | undefined,
+  detail: unknown,
+  server: string
+): string {
+  switch (errorCode(detail)) {
+    case 'EMAIL_NOT_VERIFIED':
+      return EMAIL_NOT_VERIFIED_MESSAGE;
+    case 'TEMP_PASSWORD_EXPIRED':
+      return TEMP_PASSWORD_EXPIRED_MESSAGE;
+    case 'PASSWORD_CHANGE_REQUIRED':
+      return PASSWORD_CHANGE_REQUIRED_MESSAGE;
+  }
+  if (status === 403 && detail === 'school_inactive') return SCHOOL_INACTIVE_MESSAGE;
+  if (status === 403 && detail === 'password_change_required') {
+    return PASSWORD_CHANGE_REQUIRED_MESSAGE;
+  }
+  if (status === 401) return 'The email or password wasn’t recognized.';
+  if (status && status >= 400 && status < 500 && isRecord(detail) && typeof detail.message === 'string' && detail.message.trim()) {
+    return detail.message.trim().slice(0, 300);
+  }
+  return `We couldn’t connect to ${server}. Check your connection and try again.`;
+}
+
+/** The web app's reset page; the mobile app has no reset flow of its own. */
+export function forgotPasswordUrl(webUrl: string): string {
+  return `${webUrl.trim().replace(/\/+$/, '')}/forgot-password`;
 }
 
 export function bearerToken(authorization: unknown): string | null {

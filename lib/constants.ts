@@ -14,6 +14,9 @@ export const SERVER_SWITCHING_ENABLED =
 // Pre-filled in the login screen's Local address field (the demo laptop on Wi-Fi).
 export const LOCAL_SERVER_SUGGESTION =
   process.env.EXPO_PUBLIC_LOCAL_SERVER_URL?.trim() ?? '';
+// The EchoSense web app (Forgot password opens its reset page).
+export const WEB_APP_URL =
+  process.env.EXPO_PUBLIC_WEB_URL?.trim() || 'https://echosense-frontend.vercel.app';
 export const REFRESH_INTERVAL_MS = 5000;
 export const DETECTION_RECENCY_THRESHOLD_MS = 30_000;
 export const MAX_ALERTS_IN_MEMORY = 250;
