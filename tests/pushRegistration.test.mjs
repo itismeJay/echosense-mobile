@@ -8,7 +8,7 @@ import {
 
 const FAKE_TOKEN = 'ExpoPushToken[synthetic-test-token]';
 const SERVER = 'http://192.168.1.81:8000';
-const OTHER_SERVER = 'https://echosense-backend-75h3.onrender.com';
+const OTHER_SERVER = 'https://echosense-backend-1.onrender.com';
 
 function dependencies(overrides = {}) {
   const calls = {

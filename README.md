@@ -9,7 +9,7 @@ Alerts are automated indicators. A person must always review them.
 | What | URL |
 | --- | --- |
 | Landing page + web dashboard | https://echosense-frontend.vercel.app |
-| Backend API (used by this app) | https://echosense-backend-75h3.onrender.com |
+| Backend API (used by this app) | https://echosense-backend-1.onrender.com |
 
 The backend runs on Render's free tier. It sleeps after 15 minutes without traffic, and the first request after that can take 30–60 s.
 

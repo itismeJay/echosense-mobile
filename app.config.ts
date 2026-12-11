@@ -1,7 +1,7 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 const PRODUCTION_API_BASE_URL =
-  'https://echosense-backend-75h3.onrender.com';
+  'https://echosense-backend-1.onrender.com';
 
 function resolveConfigApiBaseUrl(
   configuredValue: string = PRODUCTION_API_BASE_URL

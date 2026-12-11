@@ -3,7 +3,7 @@
     "name": "EchoSense",
     "slug": "echosense-mobile",
     "scheme": "echosense",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -51,7 +51,7 @@
       "eas": {
         "projectId": "c4cf4115-6615-4076-8c85-f58fc8d70e60"
       },
-      "apiBaseUrl": "https://echosense-backend-75h3.onrender.com",
+      "apiBaseUrl": "https://echosense-backend-1.onrender.com",
       "appEnvironment": "production",
       "router": {}
     },

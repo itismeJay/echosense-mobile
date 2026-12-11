@@ -57,7 +57,7 @@ The codebase uses `StyleSheet.create` for most component styles. NativeWind v4 i
 
 ### Backend
 
-Hosted on Render.com free tier at `https://echosense-backend-75h3.onrender.com`. Free tier spins down after 15 min of inactivity; cold starts take 30–60s, which exceeds the 5s connectivity check timeout and triggers the offline indicator.
+Hosted on Render.com free tier at `https://echosense-backend-1.onrender.com`. Free tier spins down after 15 min of inactivity; cold starts take 30–60s, which exceeds the 5s connectivity check timeout and triggers the offline indicator.
 
 ### Classrooms and QR box setup
 

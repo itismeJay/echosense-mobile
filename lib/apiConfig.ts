@@ -1,5 +1,5 @@
 export const PRODUCTION_API_BASE_URL =
-  'https://echosense-backend-75h3.onrender.com';
+  'https://echosense-backend-1.onrender.com';
 
 export function resolveApiBaseUrl(
   configuredValue: string | undefined,
